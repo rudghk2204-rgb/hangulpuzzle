@@ -264,6 +264,31 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .cover-levels li{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:center;padding:12px 18px;border-radius:12px;background:var(--soft);font-size:18px}
 .cover-levels i{font-style:normal;color:var(--accent)}
 .cover-levels span{text-align:right;color:var(--muted);font-size:15px}
+.cover a,.toc a{color:inherit;text-decoration:none}
+.cover-ans span{font-weight:700;color:var(--ink)!important}
+.pno{font-weight:700;color:var(--ink)}
+/* 모음집 표지 */
+.bc-emojis{display:flex;gap:14px;font-size:64px;line-height:1;margin-bottom:14px}
+.book-cover .cover-h{font-size:76px}
+.bc-sub{margin:10px 0 0;font-size:21px;font-weight:700;color:var(--muted)}
+.bc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(520px,100%);margin-top:30px;text-align:left}
+.bc-grid div{display:grid;gap:2px;padding:14px 18px;border-radius:12px;background:var(--soft)}
+.bc-grid b{font-size:18px}.bc-grid span{font-size:14.5px;color:var(--muted)}
+/* 목차 */
+.toc{gap:10px}
+.toc-h{margin:0;font-family:var(--title-font);font-weight:700;font-size:40px}
+.toc-sub{margin:0 0 14px;color:var(--muted);font-size:15px}
+.toc-t{width:100%;border-collapse:collapse;font-size:17px}
+.toc-t thead th{padding:10px 6px;font-size:14px;color:var(--muted);text-align:center;border-bottom:2px solid var(--ink)}
+.toc-t thead th:first-child{text-align:left}
+.toc-t tbody th{padding:16px 6px;text-align:left;font-family:var(--title-font);font-size:22px;white-space:nowrap}
+.toc-t tbody th span{margin-right:8px}
+.toc-t td{padding:16px 6px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.toc-t tbody tr{border-bottom:1px solid var(--line)}
+.toc-t tbody tr:nth-child(odd){background:#fbf7ef}
+.toc-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.toc-levels div{display:grid;gap:2px;padding:14px;border-radius:12px;background:var(--soft)}
+.toc-levels b{font-size:17px}.toc-levels span{font-size:14px}.toc-levels small{font-size:12.5px;color:var(--muted)}
 /* 모아 보는 정답지 */
 .answer-page{gap:6mm}
 .answer-page-h{margin:0;font-family:var(--title-font);font-weight:700;font-size:22px;padding-bottom:10px;border-bottom:2px solid var(--ink)}

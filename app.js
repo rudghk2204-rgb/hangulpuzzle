@@ -171,11 +171,13 @@
     return line;
   }
 
-  function renderCover(topicKey, n) {
+  function renderCover(topicKey, n, pg) {
     const T = window.TOPICS[topicKey];
     const c = el("article", "sheet cover");
-    const rows = Object.values(LEVELS).map(L =>
-      `<li><b>${L.label}</b><i>${"★".repeat(L.stars)}${"☆".repeat(3 - L.stars)}</i><span>${L.size}×${L.size} · 낱말 ${L.count}개 · ${n}장</span></li>`).join("");
+    c.id = `t-${topicKey}`;
+    const rows = Object.entries(LEVELS).map(([lk, L]) =>
+      `<li><b>${L.label}</b><i>${"★".repeat(L.stars)}${"☆".repeat(3 - L.stars)}</i><span>${L.size}×${L.size} · 낱말 ${L.count}개 · ${n}장${pg ? ` · <a href="#p-${pg[lk]}">${pg[lk]}~${pg[lk] + n - 1}쪽</a>` : ""}</span></li>`).join("")
+      + (pg ? `<li class="cover-ans"><b>정답지</b><i></i><span><a href="#p-${pg.ans}">${pg.ans}~${pg.ans + pg.ansN - 1}쪽</a></span></li>` : "");
     c.innerHTML = `<div class="cover-emoji">${T.emoji}</div>
       <p class="cover-kicker">한글 놀이 학습지</p>
       <h1 class="cover-h">${T.label} 낱말 찾기</h1>
@@ -287,24 +289,77 @@
   function newSeed() { return 1000 + Math.floor(Math.random() * 899000); }
   window.HangulPuzzle = { makePuzzle, renderSheet, LEVELS };
 
-  // 주제별 묶음 인쇄 모드: ?book=1&topic=animals (topic=all 이면 다섯 주제 모두)
+  // 전체 모음 표지
+  function renderBookCover(n) {
+    const c = el("article", "sheet cover book-cover");
+    const ems = Object.values(window.TOPICS).map(t => `<span>${t.emoji}</span>`).join("");
+    c.innerHTML = `<div class="bc-emojis">${ems}</div>
+      <p class="cover-kicker">한글 놀이 학습지 모음집</p>
+      <h1 class="cover-h">한글 낱말 찾기</h1>
+      <p class="bc-sub">5가지 주제 × 3단계 · 퍼즐 ${n * 15}장 · 정답지 포함</p>
+      <div class="bc-grid">
+        <div><b>5가지 주제</b><span>동물 · 탈것 · 음식 · 사물 · 나라</span></div>
+        <div><b>3단계</b><span>쉬움 6×6 · 보통 8×8 · 어려움 10×10</span></div>
+        <div><b>주제마다 ${n * 3}장</b><span>쉬움 ${n}장 → 보통 ${n}장 → 어려움 ${n}장</span></div>
+        <div><b>정답지</b><span>주제마다 맨 뒤에 4장씩 모아서</span></div>
+      </div>
+      <div class="cover-how"><b>이렇게 쓰세요</b><br>1. 다음 쪽 목차에서 아이가 좋아하는 주제를 골라요<br>2. 쉬움부터 시작해서 잘 풀면 다음 단계로 올라가요<br>3. 필요한 쪽만 골라 인쇄해도 돼요</div>
+      <footer class="sheet-foot" style="width:100%"><span>한글 낱말 찾기</span><span></span></footer>`;
+    return c;
+  }
+  // 목차
+  function renderToc(info, n) {
+    const c = el("article", "sheet toc");
+    const rows = info.map(t => {
+      const T = window.TOPICS[t.tk];
+      const cell = (pg, len) => `<td><a href="#p-${pg}">${pg}~${pg + len - 1}</a></td>`;
+      return `<tr><th><a href="#p-${t.cover}"><span>${T.emoji}</span>${T.label}</a></th><td><a href="#p-${t.cover}">${t.cover}</a></td>${cell(t.pg.easy, n)}${cell(t.pg.normal, n)}${cell(t.pg.hard, n)}${cell(t.pg.ans, t.pg.ansN)}</tr>`;
+    }).join("");
+    c.innerHTML = `<p class="cover-kicker">목차</p>
+      <h1 class="toc-h">어디부터 풀어 볼까요?</h1>
+      <p class="toc-sub">숫자는 쪽 번호예요. 쪽 번호는 각 장 맨 아래 가운데에 있어요.</p>
+      <table class="toc-t"><thead><tr><th>주제</th><th>표지</th><th>쉬움 ★</th><th>보통 ★★</th><th>어려움 ★★★</th><th>정답지</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="toc-levels">${Object.values(LEVELS).map(L => `<div><b>${L.label}</b><span>${L.size}×${L.size} 글자판 · 낱말 ${L.count}개</span><small>${L.note}</small></div>`).join("")}</div>
+      <footer class="sheet-foot" style="width:100%"><span>한글 낱말 찾기</span><span></span></footer>`;
+    return c;
+  }
+
+  // 주제별 묶음 인쇄 모드: ?book=1&topic=animals (topic=all 이면 표지·목차 + 다섯 주제 모두)
   if (qs.get("book")) {
     document.body.classList.add("book-mode");
     const n = +qs.get("n") || 10;
     const root = document.getElementById("book");
-    const topics = state.topic === "all" ? Object.keys(window.TOPICS) : [state.topic];
-    topics.forEach((tk, ti) => {
-      root.append(renderCover(tk, n));
+    const all = state.topic === "all";
+    const topics = all ? Object.keys(window.TOPICS) : [state.topic];
+    const ansN = Math.ceil(n * 3 / 4);
+    // 쪽 번호 미리 셈
+    let page = all ? 3 : 1;
+    const info = topics.map(tk => {
+      const cover = page;
+      const pg = { easy: cover + 1, normal: cover + 1 + n, hard: cover + 1 + 2 * n, ans: cover + 1 + 3 * n, ansN };
+      page = pg.ans + ansN;
+      return { tk, cover, pg };
+    });
+    if (all) { root.append(renderBookCover(n)); root.append(renderToc(info, n)); }
+    info.forEach(({ tk, pg }) => {
+      root.append(renderCover(tk, n, pg));
       const ps = [];
       Object.keys(LEVELS).forEach((lk, li) => {
         for (let i = 1; i <= n; i++) {
           // 주제·단계·번호마다 늘 같은 퍼즐
           const p = makePuzzle(tk, lk, 100003 + Object.keys(window.TOPICS).indexOf(tk) * 10007 + li * 1009 + i * 97);
-          p.label = `${LEVELS[lk].label} ${i}`;
+          p.label = `${window.TOPICS[tk].label} · ${LEVELS[lk].label} ${i}`;
           ps.push(p); root.append(renderSheet(p));
         }
       });
       for (let i = 0; i < ps.length; i += 4) root.append(renderAnswerPage(ps.slice(i, i + 4), tk));
+    });
+    // 모든 장에 쪽 번호
+    [...root.children].forEach((sh, i) => {
+      sh.id = `p-${i + 1}`;
+      const a = el("span", "pno", String(i + 1));
+      const f = sh.querySelector(".sheet-foot");
+      f && f.insertBefore(a, f.lastElementChild);
     });
     document.body.dataset.ready = "1";
     return;
