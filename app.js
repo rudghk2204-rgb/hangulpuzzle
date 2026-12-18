@@ -1,0 +1,352 @@
+/* 한글 낱말 찾기 — 퍼즐 만들기 · 화면에서 풀기 · A4 인쇄 */
+(() => {
+  const LEVELS = {
+    easy:   { label: "쉬움",   stars: 1, size: 6,  count: 5,  minLen: 2, maxLen: 3,
+              dirs: [[1,0],[0,1]], note: "→ 오른쪽, ↓ 아래로만 숨어 있어요" },
+    normal: { label: "보통",   stars: 2, size: 8,  count: 7,  minLen: 2, maxLen: 4,
+              dirs: [[1,0],[0,1],[1,1]], note: "→ ↓ ↘ 세 방향으로 숨어 있어요" },
+    hard:   { label: "어려움", stars: 3, size: 10, count: 10, minLen: 2, maxLen: 6,
+              dirs: [[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,-1],[-1,1]], note: "여덟 방향, 거꾸로도 숨어 있어요" },
+  };
+  const COMMON = Array.from("가나다라마바사아자차카타파하고노도로모보소오조호구누두루무부수우주후기니디리미비시이지히거너더러머버서어저허");
+  const HUES = ["#ff8a65","#4fc3f7","#81c784","#ba68c8","#ffb74d","#f06292","#4db6ac","#9575cd","#aed581","#e57373"];
+
+  /* ---------- 난수 (번호가 같으면 같은 퍼즐) ---------- */
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+  function shuffle(r, arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+  /* ---------- 퍼즐 만들기 ---------- */
+  function wordPool(topicKey, levelKey) {
+    const t = window.TOPICS[topicKey], L = LEVELS[levelKey];
+    const base = levelKey === "easy" ? t.easy : [...t.easy, ...t.more];
+    const pool = [...new Set(base)].filter(w => w.length >= L.minLen && w.length <= Math.min(L.maxLen, L.size));
+    // 어려움은 긴 말을 더 많이
+    return pool;
+  }
+
+  function makePuzzle(topicKey, levelKey, seed) {
+    const L = LEVELS[levelKey], r = rng(seed), N = L.size;
+    const pool = wordPool(topicKey, levelKey);
+    for (let attempt = 0; attempt < 400; attempt++) {
+      let words = shuffle(r, [...pool]);
+      if (levelKey === "hard") words.sort((a, b) => (b.length - a.length) + (r() - 0.5) * 3);
+      // 같은 글자로 시작·포함되는 말이 겹치지 않게 (예: 버스 / 고속버스)
+      const chosen = [];
+      for (const w of words) {
+        if (chosen.length >= L.count) break;
+        if (chosen.some(c => c.includes(w) || w.includes(c))) continue;
+        chosen.push(w);
+      }
+      chosen.sort((a, b) => b.length - a.length);
+      const board = Array.from({ length: N }, () => Array(N).fill(""));
+      const placed = [];
+      let ok = true;
+      for (const w of chosen) {
+        const chars = Array.from(w), opts = [];
+        for (const [dx, dy] of L.dirs) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          let fits = true, overlap = 0;
+          for (let i = 0; i < chars.length; i++) {
+            const nx = x + dx * i, ny = y + dy * i;
+            if (nx < 0 || ny < 0 || nx >= N || ny >= N) { fits = false; break; }
+            const c = board[ny][nx];
+            if (c && c !== chars[i]) { fits = false; break; }
+            if (c) overlap++;
+          }
+          if (fits) opts.push({ x, y, dx, dy, overlap });
+        }
+        if (!opts.length) { ok = false; break; }
+        // 쉬움은 겹치지 않게, 어려움은 겹치는 자리도 즐겨 씀
+        let cand = opts;
+        if (levelKey === "easy") { const no = opts.filter(o => !o.overlap); if (no.length) cand = no; }
+        if (levelKey === "hard" && r() < 0.5) { const ov = opts.filter(o => o.overlap); if (ov.length) cand = ov; }
+        const o = pick(r, cand);
+        chars.forEach((ch, i) => { board[o.y + o.dy * i][o.x + o.dx * i] = ch; });
+        placed.push({ word: w, x: o.x, y: o.y, dx: o.dx, dy: o.dy, len: chars.length });
+      }
+      if (!ok) continue;
+      // 빈칸 채우기
+      const used = new Set(chosen.join(""));
+      let filler;
+      if (levelKey === "easy") filler = COMMON.filter(c => !used.has(c));
+      else if (levelKey === "normal") filler = COMMON;
+      else filler = [...COMMON, ...Array.from(pool.join(""))];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!board[y][x]) board[y][x] = pick(r, filler);
+      // 낱말이 두 번 나오면 다시
+      if (chosen.some(w => countWord(board, w, L.dirs) !== 1)) continue;
+      placed.sort((a, b) => chosen.indexOf(a.word) - chosen.indexOf(b.word));
+      const listOrder = shuffle(rng(seed + 7), [...placed]);
+      return { topicKey, levelKey, seed, size: N, board, words: listOrder };
+    }
+    return null;
+  }
+  function countWord(board, w, dirs) {
+    const N = board.length, ch = Array.from(w); let n = 0;
+    for (const [dx, dy] of dirs) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      let m = true;
+      for (let i = 0; i < ch.length && m; i++) { const nx = x + dx * i, ny = y + dy * i;
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N || board[ny][nx] !== ch[i]) m = false; }
+      if (m) n++;
+    }
+    // 한 글자 낱말은 방향마다 세지 않게
+    return ch.length === 1 ? Math.min(n, 1) : n;
+  }
+
+  /* ---------- 그리기 ---------- */
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const SVGNS = "http://www.w3.org/2000/svg";
+
+  function renderSheet(p, opts = {}) {
+    const T = window.TOPICS[p.topicKey], L = LEVELS[p.levelKey];
+    const sheet = el("article", "sheet" + (opts.answer ? " is-answer" : ""));
+    sheet.dataset.topic = p.topicKey;
+    sheet.style.setProperty("--n", p.size);
+
+    const head = el("header", "sheet-head");
+    const titleBox = el("div", "sheet-title");
+    titleBox.append(el("span", "sheet-emoji", T.emoji));
+    const tt = el("div", "sheet-tt");
+    tt.append(el("p", "sheet-kicker", opts.answer ? "정답지" : "한글 놀이 학습지"));
+    tt.append(el("h2", "sheet-h", `${T.label} 낱말 찾기`));
+    titleBox.append(tt);
+    head.append(titleBox);
+    const meta = el("div", "sheet-meta");
+    const lv = el("span", "sheet-level");
+    lv.innerHTML = `<b>${L.label}</b><i>${"★".repeat(L.stars)}${"☆".repeat(3 - L.stars)}</i>`;
+    meta.append(lv);
+    if (!opts.answer) {
+      const nm = el("div", "sheet-fields");
+      nm.innerHTML = `<label>이름 <span></span></label><label>날짜 <span></span></label>`;
+      meta.append(nm);
+    }
+    head.append(meta);
+    sheet.append(head);
+
+    sheet.append(el("p", "sheet-note", L.note));
+
+    const body = el("div", "sheet-body");
+    const gridWrap = el("div", "grid-wrap");
+    const grid = el("div", "grid");
+    grid.style.gridTemplateColumns = `repeat(${p.size}, 1fr)`;
+    p.board.forEach((row, y) => row.forEach((ch, x) => {
+      const c = el("div", "cell", ch); c.dataset.x = x; c.dataset.y = y; grid.append(c);
+    }));
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${p.size} ${p.size}`);
+    svg.setAttribute("class", "marks");
+    gridWrap.append(svg, grid);
+    body.append(gridWrap);
+
+    const list = el("div", "words");
+    list.append(el("h3", "words-h", `찾을 낱말 ${p.words.length}개`));
+    const ul = el("ul", "words-ul");
+    p.words.forEach((w, i) => {
+      const li = el("li", "word"); li.dataset.word = w.word;
+      li.append(el("span", "box"), el("span", "wtxt", w.word));
+      ul.append(li);
+    });
+    list.append(ul);
+    body.append(list);
+    sheet.append(body);
+
+    const foot = el("footer", "sheet-foot");
+    foot.innerHTML = `<span>${p.label || "퍼즐 번호 " + p.seed}</span><span>한글 낱말 찾기</span>`;
+    sheet.append(foot);
+
+    if (opts.answer) p.words.forEach((w, i) => drawMark(svg, w, HUES[i % HUES.length]));
+    return sheet;
+  }
+
+  function drawMark(svg, w, color, cls = "") {
+    const line = document.createElementNS(SVGNS, "line");
+    line.setAttribute("x1", w.x + 0.5); line.setAttribute("y1", w.y + 0.5);
+    line.setAttribute("x2", w.x + w.dx * (w.len - 1) + 0.5); line.setAttribute("y2", w.y + w.dy * (w.len - 1) + 0.5);
+    line.setAttribute("stroke", color);
+    line.setAttribute("class", "mark " + cls);
+    svg.append(line);
+    return line;
+  }
+
+  function renderCover(topicKey, n) {
+    const T = window.TOPICS[topicKey];
+    const c = el("article", "sheet cover");
+    const rows = Object.values(LEVELS).map(L =>
+      `<li><b>${L.label}</b><i>${"★".repeat(L.stars)}${"☆".repeat(3 - L.stars)}</i><span>${L.size}×${L.size} · 낱말 ${L.count}개 · ${n}장</span></li>`).join("");
+    c.innerHTML = `<div class="cover-emoji">${T.emoji}</div>
+      <p class="cover-kicker">한글 놀이 학습지</p>
+      <h1 class="cover-h">${T.label} 낱말 찾기</h1>
+      <p class="cover-info">퍼즐 ${n * 3}장 · 쉬운 것부터 차례로 · 맨 뒤 정답지</p>
+      <ul class="cover-levels">${rows}</ul>
+      <div class="cover-how"><b>이렇게 풀어요</b><br>1. 「찾을 낱말」을 소리 내어 읽어요<br>2. 글자판에서 낱말을 찾아 동그라미 쳐요<br>3. 찾은 낱말은 네모 칸에 ✓ 표시해요</div>
+      <footer class="sheet-foot" style="width:100%"><span>무한 생성 퍼즐</span><span>한글 낱말 찾기</span></footer>`;
+    return c;
+  }
+
+  // 정답지: 한 쪽에 4장씩 작게
+  function renderAnswerPage(ps, topicKey) {
+    const T = window.TOPICS[topicKey];
+    const page = el("article", "sheet answer-page is-answer");
+    page.append(el("h2", "answer-page-h", `${T.emoji} ${T.label} 낱말 찾기 · 정답`));
+    const box = el("div", "answer-grid");
+    ps.forEach(p => {
+      const card = el("div", "mini");
+      card.style.setProperty("--n", p.size);
+      card.append(el("p", "mini-h", p.label));
+      const wrap = el("div", "grid-wrap");
+      const grid = el("div", "grid");
+      grid.style.gridTemplateColumns = `repeat(${p.size}, 1fr)`;
+      p.board.forEach(row => row.forEach(ch => grid.append(el("div", "cell", ch))));
+      const svg = document.createElementNS(SVGNS, "svg");
+      svg.setAttribute("viewBox", `0 0 ${p.size} ${p.size}`); svg.setAttribute("class", "marks");
+      wrap.append(svg, grid); card.append(wrap);
+      p.words.forEach((w, i) => drawMark(svg, w, HUES[i % HUES.length]));
+      box.append(card);
+    });
+    page.append(box);
+    const foot = el("footer", "sheet-foot");
+    foot.innerHTML = `<span>정답</span><span>한글 낱말 찾기</span>`;
+    page.append(foot);
+    return page;
+  }
+
+  /* ---------- 화면에서 풀기 (끌어서 고르기) ---------- */
+  function makePlayable(sheet, p, onWin) {
+    const grid = sheet.querySelector(".grid"), svg = sheet.querySelector(".marks");
+    const found = new Set();
+    let start = null, temp = null;
+    const cellAt = (e) => {
+      const t = document.elementFromPoint(e.clientX, e.clientY);
+      return t && t.classList && t.classList.contains("cell") && grid.contains(t) ? { x: +t.dataset.x, y: +t.dataset.y } : null;
+    };
+    const lineTo = (a, b) => {
+      const dx = Math.sign(b.x - a.x), dy = Math.sign(b.y - a.y);
+      const ax = Math.abs(b.x - a.x), ay = Math.abs(b.y - a.y);
+      if (!(ax === 0 || ay === 0 || ax === ay)) return null;
+      return { x: a.x, y: a.y, dx, dy, len: Math.max(ax, ay) + 1 };
+    };
+    grid.addEventListener("pointerdown", (e) => {
+      const c = cellAt(e); if (!c) return;
+      e.preventDefault(); start = c;
+      grid.setPointerCapture(e.pointerId);
+      temp = drawMark(svg, { ...c, dx: 0, dy: 0, len: 1 }, "var(--sel)", "temp");
+    });
+    grid.addEventListener("pointermove", (e) => {
+      if (!start || !temp) return;
+      const c = cellAt(e); if (!c) return;
+      const l = lineTo(start, c); if (!l) return;
+      temp.setAttribute("x2", l.x + l.dx * (l.len - 1) + 0.5); temp.setAttribute("y2", l.y + l.dy * (l.len - 1) + 0.5);
+      temp._l = l;
+    });
+    const end = () => {
+      if (!start) return;
+      const l = temp && (temp._l || { ...start, dx: 0, dy: 0, len: 1 });
+      temp && temp.remove(); temp = null; start = null;
+      if (!l) return;
+      const read = []; for (let i = 0; i < l.len; i++) read.push(p.board[l.y + l.dy * i][l.x + l.dx * i]);
+      const s = read.join(""), rs = [...read].reverse().join("");
+      const hit = p.words.find(w => !found.has(w.word) && (w.word === s || w.word === rs) &&
+        sameCells(w, l));
+      if (hit) {
+        found.add(hit.word);
+        const i = p.words.indexOf(hit);
+        drawMark(svg, hit, HUES[i % HUES.length], "pop");
+        sheet.querySelector(`.word[data-word="${hit.word}"]`).classList.add("done");
+        if (found.size === p.words.length) onWin && onWin();
+      } else if (l.len > 1) {
+        grid.classList.remove("shake"); void grid.offsetWidth; grid.classList.add("shake");
+      }
+    };
+    grid.addEventListener("pointerup", end);
+    grid.addEventListener("pointercancel", end);
+    return {
+      reveal(on) {
+        svg.querySelectorAll(".mark.reveal").forEach(m => m.remove());
+        if (on) p.words.forEach((w, i) => { if (!found.has(w.word)) drawMark(svg, w, HUES[i % HUES.length], "reveal"); });
+      }
+    };
+  }
+  function sameCells(w, l) {
+    const a = new Set(), b = new Set();
+    for (let i = 0; i < w.len; i++) a.add((w.x + w.dx * i) + "," + (w.y + w.dy * i));
+    for (let i = 0; i < l.len; i++) b.add((l.x + l.dx * i) + "," + (l.y + l.dy * i));
+    return a.size === b.size && [...a].every(k => b.has(k));
+  }
+
+  /* ---------- 앱 ---------- */
+  const qs = new URLSearchParams(location.search);
+  const state = {
+    topic: qs.get("topic") || "animals",
+    level: qs.get("level") || "easy",
+    seed: +qs.get("seed") || newSeed(),
+    withAnswer: false,
+  };
+  function newSeed() { return 1000 + Math.floor(Math.random() * 899000); }
+  window.HangulPuzzle = { makePuzzle, renderSheet, LEVELS };
+
+  // 주제별 묶음 인쇄 모드: ?book=1&topic=animals (topic=all 이면 다섯 주제 모두)
+  if (qs.get("book")) {
+    document.body.classList.add("book-mode");
+    const n = +qs.get("n") || 10;
+    const root = document.getElementById("book");
+    const topics = state.topic === "all" ? Object.keys(window.TOPICS) : [state.topic];
+    topics.forEach((tk, ti) => {
+      root.append(renderCover(tk, n));
+      const ps = [];
+      Object.keys(LEVELS).forEach((lk, li) => {
+        for (let i = 1; i <= n; i++) {
+          // 주제·단계·번호마다 늘 같은 퍼즐
+          const p = makePuzzle(tk, lk, 100003 + Object.keys(window.TOPICS).indexOf(tk) * 10007 + li * 1009 + i * 97);
+          p.label = `${LEVELS[lk].label} ${i}`;
+          ps.push(p); root.append(renderSheet(p));
+        }
+      });
+      for (let i = 0; i < ps.length; i += 4) root.append(renderAnswerPage(ps.slice(i, i + 4), tk));
+    });
+    document.body.dataset.ready = "1";
+    return;
+  }
+
+  const stage = document.getElementById("stage");
+  let game = null;
+
+  function build() {
+    const p = makePuzzle(state.topic, state.level, state.seed);
+    stage.innerHTML = "";
+    const sheet = renderSheet(p);
+    stage.append(sheet);
+    const ans = renderSheet(p, { answer: true });
+    ans.classList.add("print-answer");
+    if (!state.withAnswer) ans.classList.add("no-print");
+    stage.append(ans);
+    game = makePlayable(sheet, p, () => {
+      const win = document.getElementById("win");
+      win.hidden = false; win.classList.remove("show"); void win.offsetWidth; win.classList.add("show");
+      setTimeout(() => { win.hidden = true; }, 2600);
+    });
+    document.getElementById("reveal").setAttribute("aria-pressed", "false");
+    document.querySelectorAll("[data-topic-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.topicBtn === state.topic));
+    document.querySelectorAll("[data-level-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.levelBtn === state.level));
+    document.body.dataset.topic = state.topic;
+    const u = new URL(location.href);
+    u.searchParams.set("topic", state.topic); u.searchParams.set("level", state.level); u.searchParams.set("seed", state.seed);
+    history.replaceState(null, "", u);
+  }
+
+  document.querySelectorAll("[data-topic-btn]").forEach(b => b.addEventListener("click", () => { state.topic = b.dataset.topicBtn; state.seed = newSeed(); build(); }));
+  document.querySelectorAll("[data-level-btn]").forEach(b => b.addEventListener("click", () => { state.level = b.dataset.levelBtn; state.seed = newSeed(); build(); }));
+  document.getElementById("new").addEventListener("click", () => { state.seed = newSeed(); build(); });
+  document.getElementById("print").addEventListener("click", () => window.print());
+  document.getElementById("reveal").addEventListener("click", (e) => {
+    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", on); game.reveal(on);
+  });
+  const ansToggle = document.getElementById("withAnswer");
+  ansToggle.addEventListener("change", () => { state.withAnswer = ansToggle.checked;
+    document.querySelector(".print-answer").classList.toggle("no-print", !state.withAnswer); });
+
+  build();
+})();

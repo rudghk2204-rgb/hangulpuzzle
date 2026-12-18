@@ -2,62 +2,149 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>한글 낱말 무한생성 퍼즐</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>한글 낱말 찾기 — 누를 때마다 새 퍼즐</title>
+  <meta name="description" content="동물·탈것·음식·사물·나라 5가지 주제, 쉬움·보통·어려움 3단계. 누를 때마다 새로 만들어지는 한글 낱말 찾기 퍼즐. A4로 바로 인쇄해요." />
+  <meta property="og:title" content="한글 낱말 찾기 — 누를 때마다 새 퍼즐" />
+  <meta property="og:description" content="5가지 주제 × 3단계, A4로 바로 인쇄하는 한글 낱말 찾기" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="app-header">
-    <h1>한글 낱말 무한생성 퍼즐</h1>
-    <div class="sub">난이도와 카테고리를 고르고, <b>새 퍼즐 생성</b> 버튼을 눌러요!</div>
-  </header>
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">가</span>
+        <div>
+          <h1>한글 낱말 찾기</h1>
+          <p>5가지 주제 · 3단계 · A4 인쇄 · 무료 PDF</p>
+        </div>
+      </div>
+      <a class="top-dl" href="#downloads">📥 주제별 PDF 받기</a>
+    </header>
 
-  <main class="container">
-    <section class="controls card">
-      <div class="control-row">
-        <label for="difficulty">난이도</label>
-        <select id="difficulty">
-          <option value="easy">하 (6×6)</option>
-          <option value="medium">중 (8×8)</option>
-          <option value="hard">상 (10×10)</option>
-        </select>
+    <section class="hero" aria-label="소개">
+      <div class="hero-copy">
+        <h2 class="hero-h">누를 때마다<br /><em>세상에 없던</em> 퍼즐이<br />새로 만들어져요</h2>
+        <p class="hero-sub">동물·탈것·음식·사물·나라 5가지 주제, 쉬움부터 어려움까지.<br />아이 수준에 맞춰 골라서 화면으로 풀고, A4로 바로 뽑아요.</p>
+        <div class="hero-cta">
+          <a class="btn btn-main" href="#make">지금 퍼즐 만들기</a>
+          <a class="btn" href="#downloads">PDF 150장 받기</a>
+        </div>
       </div>
-      <div class="control-row">
-        <label for="category">카테고리</label>
-        <select id="category">
-          <option value="animals">동물</option>
-          <option value="vehicles">탈것</option>
-          <option value="foods">음식</option>
-          <option value="objects">사물</option>
-          <option value="countries">나라</option>
-        </select>
+      <div class="hero-demo" aria-hidden="true">
+        <div class="demo-card">
+          <div class="demo-head"><span id="demoEmoji">🐯</span><b id="demoTitle">동물 낱말 찾기</b><i id="demoLevel">쉬움</i></div>
+          <div class="demo-board">
+            <svg class="demo-marks" viewBox="0 0 6 6"></svg>
+            <div class="demo-grid" id="demoGrid"></div>
+          </div>
+          <div class="demo-foot">방금 만든 퍼즐 <b id="demoCount">1</b>장째 · 같은 퍼즐은 다시 안 나와요</div>
+        </div>
+        <div class="bubble b1">누를 때마다 새 퍼즐! ✨</div>
+        <div class="bubble b2">방금 그 퍼즐,<br />다시는 안 나와요 👀</div>
+        <div class="bubble b3">A4로 바로 인쇄 🖨️</div>
+        <div class="bubble b4">PDF 150장 무료 📥</div>
       </div>
-      <div class="control-row">
-        <label for="wordCount">단어 개수</label>
-        <input type="number" id="wordCount" min="4" max="20" value="8"/>
-      </div>
-      <div class="buttons"><button id="generate">새 퍼즐 생성</button><button id="print">인쇄/저장</button><button id="reveal">정답보기</button></div>
-      <p class="hint">💡 <span class="chip">무한 생성</span> 매번 새로운 단어 조합으로 퍼즐이 만들어집니다.</p>
     </section>
 
-    <section class="puzzle-wrap card">
-      <div class="grid" id="grid" aria-label="퍼즐 격자"></div>
-      <aside class="wordlist" id="wordlist" aria-label="숨겨진 단어 목록"></aside>
+    <section class="numbers reveal" aria-labelledby="num-h">
+      <p class="num-kicker">몇 가지나 만들 수 있을까요?</p>
+      <h2 id="num-h" class="num-h">가장 쉬운 단계 하나만 해도<br />만들 수 있는 퍼즐이</h2>
+      <div class="big-num" aria-label="10의 35제곱 가지 이상">
+        <span class="big-zeros" id="zeros"></span>
+      </div>
+      <p class="big-cap"><b>1 뒤에 0이 35개</b> 붙은 가지 수보다 많아요</p>
+      <div class="compare">
+        <div class="cmp"><span class="cmp-ico">🏖️</span><b>지구의 모래알보다 많아요</b><small>바닷가 모래알을 다 세어도 모자라요</small></div>
+        <div class="cmp"><span class="cmp-ico">⏳</span><b>1초에 1장씩 만들어도</b><small>우주가 생긴 뒤 지금까지 시간 동안 다 못 만들어요</small></div>
+        <div class="cmp"><span class="cmp-ico">🎲</span><b>그래서 매번 새 퍼즐</b><small>아이가 답을 외울 수가 없어요</small></div>
+      </div>
     </section>
 
-    <section class="card info">
-      <h3>카테고리 데이터 현황</h3>
-      <p>현재 저장된 단어 수를 보여줍니다. <code>/data/*.json</code> 파일을 열어 쉽게 추가할 수 있어요.</p>
-      <ul id="stats"></ul>
+    <section class="steps reveal" aria-label="이렇게 써요">
+      <div class="step"><span class="step-n">1</span><b>주제와 단계 고르기</b><small>아이가 좋아하는 주제로, 수준에 맞게</small></div>
+      <div class="step"><span class="step-n">2</span><b>화면에서 풀거나 인쇄</b><small>손가락으로 쭉 끌면 찾은 낱말에 색칠</small></div>
+      <div class="step"><span class="step-n">3</span><b>PDF로 한 번에 받기</b><small>주제마다 30장, 정답지까지</small></div>
     </section>
-  </main>
 
-  <footer class="app-footer">
-    <small>© 2025 한글 낱말 퍼즐 · 파스텔톤 UI</small>
-  </footer>
+    <h2 id="make" class="make-h">직접 만들어 보기</h2>
 
-  <script src="script.js"></script>
+    <section class="panel" aria-label="퍼즐 고르기">
+      <div class="field">
+        <span class="field-label">주제</span>
+        <div class="chips" role="group" aria-label="주제">
+          <button type="button" class="chip" data-topic-btn="animals"><span>🐯</span>동물</button>
+          <button type="button" class="chip" data-topic-btn="vehicles"><span>🚗</span>탈것</button>
+          <button type="button" class="chip" data-topic-btn="foods"><span>🍙</span>음식</button>
+          <button type="button" class="chip" data-topic-btn="objects"><span>✏️</span>사물</button>
+          <button type="button" class="chip" data-topic-btn="countries"><span>🌏</span>나라</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label">단계</span>
+        <div class="seg" role="group" aria-label="단계">
+          <button type="button" data-level-btn="easy"><b>쉬움</b><small>6×6 · 5개</small></button>
+          <button type="button" data-level-btn="normal"><b>보통</b><small>8×8 · 7개</small></button>
+          <button type="button" data-level-btn="hard"><b>어려움</b><small>10×10 · 10개</small></button>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="new" class="btn btn-main">새 퍼즐 만들기</button>
+        <button type="button" id="reveal" class="btn" aria-pressed="false">정답 보기</button>
+        <button type="button" id="print" class="btn">인쇄하기</button>
+        <label class="check"><input type="checkbox" id="withAnswer" /> 정답지도 같이 인쇄</label>
+      </div>
+    </section>
+
+    <p class="tip">화면에서도 풀 수 있어요. 낱말 첫 글자에서 끝 글자까지 손가락으로 쭉 끌어 보세요.</p>
+
+    <main id="stage" class="stage"></main>
+    <div id="book" class="book"></div>
+    <section id="downloads" class="downloads" aria-labelledby="dl-h">
+      <div class="dl-head">
+        <h2 id="dl-h">주제별 PDF 받기</h2>
+        <p>주제마다 퍼즐 30장이 쉬운 것부터 차례로 들어 있어요. 받아서 필요한 만큼 인쇄해 쓰세요.</p>
+      </div>
+      <div class="dl-list">
+        <a class="dl-card" href="pdf/animals.pdf" download="한글낱말찾기_동물_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-animals.png" alt="동물 낱말 찾기 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>🐯 동물 낱말 찾기</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+          <span class="dl-go">PDF 받기</span>
+        </a>
+        <a class="dl-card" href="pdf/vehicles.pdf" download="한글낱말찾기_탈것_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-vehicles.png" alt="탈것 낱말 찾기 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>🚗 탈것 낱말 찾기</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+          <span class="dl-go">PDF 받기</span>
+        </a>
+        <a class="dl-card" href="pdf/foods.pdf" download="한글낱말찾기_음식_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-foods.png" alt="음식 낱말 찾기 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>🍙 음식 낱말 찾기</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+          <span class="dl-go">PDF 받기</span>
+        </a>
+        <a class="dl-card" href="pdf/objects.pdf" download="한글낱말찾기_사물_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-objects.png" alt="사물 낱말 찾기 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>✏️ 사물 낱말 찾기</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+          <span class="dl-go">PDF 받기</span>
+        </a>
+        <a class="dl-card" href="pdf/countries.pdf" download="한글낱말찾기_나라_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-countries.png" alt="나라 낱말 찾기 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>🌏 나라 낱말 찾기</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+          <span class="dl-go">PDF 받기</span>
+        </a>
+      </div>
+      <a class="dl-all" href="pdf/all.pdf" download="한글낱말찾기_5개주제_150장.pdf">다섯 주제 한 번에 받기 <small>(퍼즐 150장)</small></a>
+    </section>
+
+
+    <footer class="bottom">
+      <p>프린터에서 <b>용지 A4</b>, <b>배율 100%</b>로 인쇄하면 딱 맞아요.</p>
+    </footer>
+  </div>
+  <div id="win" class="win" hidden><span>🎉</span>다 찾았어요!</div>
+
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+  <script src="hero.js"></script>
 </body>
 </html>
