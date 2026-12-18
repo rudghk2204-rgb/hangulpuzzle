@@ -82,12 +82,23 @@
       // 빈칸을 채운 뒤, 문제가 되는 줄의 빈칸 글자만 바꿔 가며 고친다
       const fixed = board.map(row => row.map(c => !!c));
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!fixed[y][x]) board[y][x] = pick(r, filler);
-      const others = new Set(allTopicWords(topicKey).filter(w => !chosen.some(c => c.includes(w) || [...c].reverse().join("").includes(w))));
+      // 고른 낱말 속에 든 짧은 낱말(예: 바다표범 속 「표범」)은 그 낱말 안에서만 괜찮고, 다른 자리에 생기면 고친다
+      const isSub = w => chosen.some(c => c.includes(w) || [...c].reverse().join("").includes(w));
+      const others = new Set(allTopicWords(topicKey).filter(w => !isSub(w)));
+      const subs = new Set(allTopicWords(topicKey).filter(w => isSub(w) && !chosen.includes(w)));
       const targets = new Set(chosen);
+      // 놓인 낱말 안의 칸 줄(앞·뒤 방향) — 짧은 낱말은 이 안에서만 허용
+      const inWord = new Set();
+      for (const w of placed) {
+        const cells = Array.from({ length: w.len }, (_, k) => (w.x + w.dx * k) + "," + (w.y + w.dy * k));
+        for (let a = 0; a < cells.length; a++) for (let b = a + 2; b <= cells.length; b++) {
+          const part = cells.slice(a, b); inWord.add(part.join(";")); inWord.add([...part].reverse().join(";"));
+        }
+      }
       const maxL = Math.max(...[...others, ...chosen].map(w => w.length));
       let clean = false;
       for (let f = 0; f < 300; f++) {
-        const bad = findBad(board, others, targets, maxL, fixed);
+        const bad = findBad(board, others, targets, maxL, fixed, subs, inWord);
         if (!bad) { clean = true; break; }
         if (!bad.length) break;
         const [bx, by] = pick(r, bad);
@@ -108,7 +119,7 @@
   }
   // 판을 모든 방향으로 읽어서, 목록 밖 주제 낱말이나 두 번 나온 낱말이 있으면
   // 그 자리의 바꿀 수 있는 칸들을 돌려줌 (문제없으면 null)
-  function findBad(board, others, targets, maxL, fixed) {
+  function findBad(board, others, targets, maxL, fixed, subs, inWord) {
     const N = board.length, seen = {};
     let badCells = null;
     for (const [dx, dy] of ALL_DIRS) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -120,7 +131,12 @@
         if (i === 0) continue;
         const isOther = others.has(str), isTarget = targets.has(str);
         if (isTarget) seen[str] = (seen[str] || 0) + 1;
-        if (isOther || (isTarget && seen[str] > 1)) {
+        let loose = false;
+        if (subs && subs.has(str)) {
+          const key = Array.from({ length: i + 1 }, (_, k) => (x + dx * k) + "," + (y + dy * k)).join(";");
+          loose = !inWord.has(key);
+        }
+        if (isOther || loose || (isTarget && seen[str] > 1)) {
           const cells = [];
           for (let k = 0; k <= i; k++) { const cx = x + dx * k, cy = y + dy * k; if (!fixed[cy][cx]) cells.push([cx, cy]); }
           if (cells.length) return cells;
