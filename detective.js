@@ -1,15 +1,16 @@
 /* 한글 탐정 — 탐정 계급 · 미션 지도 · 뱃지 · 수료증
-   푼 기록(HPHistory)만 보고 계산한다. 별: 쉬움 1 · 보통 2 · 어려움 3 */
+   푼 기록(HPHistory)만 보고 계산한다. 별 = 찾은 낱말 수 × 단계 (쉬움 1 · 보통 2 · 어려움 3) */
 (() => {
   const STAR = { easy: 1, normal: 2, hard: 3 };
+  const starOf = r => (r.count || 5) * (STAR[r.level] || 1);
   const RANKS = [
     { name: "새내기 탐정", at: 0, img: "img/rank1.png", say: "탐정 학교에 들어왔어요" },
-    { name: "꼬마 탐정", at: 5, img: "img/rank2.png", say: "첫 돋보기를 받았어요" },
-    { name: "견습 탐정", at: 15, img: "img/rank3.png", say: "선배 탐정을 따라다녀요" },
-    { name: "수습 탐정", at: 30, img: "img/rank4.png", say: "혼자서도 사건을 맡아요" },
-    { name: "정식 탐정", at: 50, img: "img/rank5.png", say: "탐정 학교를 마쳤어요", cert: "탐정 학교 수료증" },
-    { name: "베테랑 탐정", at: 80, img: "img/rank6.png", say: "어려운 사건도 척척" },
-    { name: "명탐정", at: 120, img: "img/rank7.png", say: "모두가 아는 명탐정", cert: "명탐정 자격증" },
+    { name: "꼬마 탐정", at: 25, img: "img/rank2.png", say: "첫 돋보기를 받았어요" },
+    { name: "견습 탐정", at: 75, img: "img/rank3.png", say: "선배 탐정을 따라다녀요" },
+    { name: "수습 탐정", at: 150, img: "img/rank4.png", say: "혼자서도 사건을 맡아요" },
+    { name: "정식 탐정", at: 250, img: "img/rank5.png", say: "탐정 학교를 마쳤어요", cert: "탐정 학교 수료증" },
+    { name: "베테랑 탐정", at: 400, img: "img/rank6.png", say: "어려운 사건도 척척" },
+    { name: "명탐정", at: 600, img: "img/rank7.png", say: "모두가 아는 명탐정", cert: "명탐정 자격증" },
   ];
   const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   function longestRun(days) {
@@ -19,21 +20,22 @@
     return best;
   }
   const BADGES = [
-    { id: "first", name: "첫 사건 해결", how: "퍼즐 한 장 다 풀기", img: "img/b-first.png", ok: s => s.total >= 1 },
-    { id: "fast", name: "번개 탐정", how: "1분 안에 한 장 풀기", img: "img/b-fast.png", ok: s => s.fastest != null && s.fastest <= 60 },
-    { id: "streak", name: "사흘 연속", how: "사흘 연달아 풀기", img: "img/b-streak.png", ok: s => s.run >= 3 },
-    { id: "days", name: "일주일 출석", how: "서로 다른 날 7일 풀기", img: "img/b-days.png", ok: s => s.days >= 7 },
-    { id: "five", name: "하루 다섯 장", how: "하루에 5장 풀기", img: "img/b-five.png", ok: s => s.maxDay >= 5 },
-    { id: "hard", name: "어려움 정복", how: "어려움 3장 풀기", img: "img/b-hard.png", ok: s => s.hard >= 3 },
-    { id: "topics", name: "다섯 주제 탐험", how: "다섯 주제 모두 풀기", img: "img/b-topics.png", ok: s => s.topics >= 5 },
-    { id: "stars", name: "별 100개", how: "별 100개 모으기", img: "img/b-stars.png", ok: s => s.stars >= 100 },
+    { id: "first", name: "첫 사건 해결", how: "퍼즐 한 장을 처음 다 풀면", img: "img/b-first.png", ok: s => s.total >= 1 },
+    { id: "fast", name: "번개 탐정", how: "한 장을 1분 안에 다 풀면", img: "img/b-fast.png", ok: s => s.fastest != null && s.fastest <= 60 },
+    { id: "streak", name: "사흘 연속 탐정", how: "사흘 동안 날마다 풀면", img: "img/b-streak.png", ok: s => s.run >= 3 },
+    { id: "days", name: "7일 출석 탐정", how: "퍼즐 푼 날이 7일이 되면", img: "img/b-days.png", ok: s => s.days >= 7 },
+    { id: "five", name: "부지런 탐정", how: "하루에 퍼즐 5장을 풀면", img: "img/b-five.png", ok: s => s.maxDay >= 5 },
+    { id: "hard", name: "어려움 정복", how: "어려움 단계를 3장 풀면", img: "img/b-hard.png", ok: s => s.hard >= 3 },
+    { id: "topics", name: "다섯 주제 탐험", how: "다섯 주제를 한 번씩 다 풀면", img: "img/b-topics.png", ok: s => s.topics >= 5 },
+    { id: "stars", name: "별 500개", how: "별을 500개 모으면", img: "img/b-stars.png", ok: s => s.stars >= 500 },
   ];
   function compute(list) {
     const perDay = {};
     list.forEach(r => { const k = dayKey(r.t); perDay[k] = (perDay[k] || 0) + 1; });
     const s = {
       total: list.length,
-      stars: list.reduce((n, r) => n + (STAR[r.level] || 1), 0),
+      stars: list.reduce((n, r) => n + starOf(r), 0),
+      byLevel: ["easy", "normal", "hard"].map(lv => { const l = list.filter(r => r.level === lv); return { lv, n: l.length, words: l.reduce((n, r) => n + (r.count || 5), 0) }; }),
       words: list.reduce((n, r) => n + (r.count || 0), 0),
       hard: list.filter(r => r.level === "hard").length,
       topics: new Set(list.map(r => r.topic)).size,
@@ -62,6 +64,9 @@
     $("dvRankName").textContent = cur.name;
     $("dvRankSay").textContent = cur.say;
     $("dvStars").textContent = s.stars;
+    const LB = { easy: "쉬움", normal: "보통", hard: "어려움" };
+    const parts = s.byLevel.filter(b => b.n).map(b => `${LB[b.lv]} 낱말 ${b.words}개 × ${STAR[b.lv]} = <b>${b.words * STAR[b.lv]}</b>`);
+    $("dvStarHow").innerHTML = parts.length ? `별 계산: ${parts.join(" + ")} → 모두 <b>${s.stars}</b>개` : "낱말 하나를 찾을 때마다 별을 받아요";
     $("dvBar").style.width = pct + "%";
     $("dvNext").innerHTML = nx ? `<b>${esc(nx.name)}</b>까지 별 <b>${nx.at - s.stars}개</b> 남았어요` : `가장 높은 계급이에요. 대단해요!`;
     // 미션 지도
@@ -91,7 +96,7 @@
     // 뱃지
     $("dvBadges").innerHTML = BADGES.map(b => {
       const got = s.badges.includes(b.id);
-      return `<li class="${got ? "got" : ""}" title="${esc(b.how)}"><img src="${b.img}" alt="" draggable="false"><b>${esc(b.name)}</b><small>${got ? "받았어요" : esc(b.how)}</small></li>`;
+      return `<li class="${got ? "got" : ""}" title="${esc(b.how)}"><img src="${b.img}" alt="" draggable="false"><b>${esc(b.name)}</b><small>${esc(b.how)}</small>${got ? `<em class="b-got">✓ 받음</em>` : ""}</li>`;
     }).join("");
     $("dvBadgeN").textContent = `${s.badges.length} / ${BADGES.length}`;
     return s;
@@ -169,7 +174,7 @@
     ov.classList.add("on");
   }
 
-  window.HPDetective = { RANKS, BADGES, compute, render, celebrate, openCert };
+  window.HPDetective = { RANKS, BADGES, STAR, starOf, compute, render, celebrate, openCert };
   document.addEventListener("click", e => {
     const c = e.target.closest("#dvMap [data-cert]");
     if (c) openCert(+c.dataset.cert);

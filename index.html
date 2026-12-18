@@ -8,7 +8,7 @@
   <meta property="og:title" content="한글 탐정 — 누를 때마다 새 퍼즐" />
   <meta property="og:description" content="5가지 주제 × 3단계, A4로 바로 인쇄하는 한글 낱말 찾기 「한글 탐정」" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=12182059" />
+  <link rel="stylesheet" href="style.css?v=12182107" />
 </head>
 <body>
   <div class="app">
@@ -97,7 +97,7 @@
             <b id="countVal">5개</b>
             <button type="button" id="countPlus" aria-label="낱말 하나 늘리기">+</button>
           </div>
-          <small>이 단계는 <span id="countRange">3~7개</span>까지 고를 수 있어요</small>
+          <small>이 단계는 <span id="countRange">3~7개</span>까지 고를 수 있어요</small><span id="countStars" class="count-stars"></span>
         </div>
       </div>
       <div class="actions">
@@ -127,7 +127,7 @@
       <div class="rec-head">
         <div>
           <h2 id="rec-h">내 탐정 수첩</h2>
-          <p>퍼즐을 다 풀 때마다 별을 받아 탐정 계급이 올라가요. 쉬움 ★1 · 보통 ★2 · 어려움 ★3</p>
+          <p>퍼즐을 다 풀면 찾은 낱말 하나마다 별을 받아요. 쉬움은 낱말마다 ★1, 보통은 ★2, 어려움은 ★3. 낱말을 많이 고를수록 별도 많아요.</p>
         </div>
         <button type="button" id="hClear" class="rec-clear">🗑️ 기록 지우기</button>
       </div>
@@ -143,6 +143,7 @@
           </div>
           <div class="dv-star"><b id="dvStars">0</b><span>모은 별 ★</span></div>
         </div>
+        <p id="dvStarHow" class="dv-star-how"></p>
         <div class="rec-stats">
           <div><b id="hToday">0</b><span>오늘 푼 퍼즐</span></div>
           <div><b id="hTotal">0</b><span>모두 푼 퍼즐</span></div>
@@ -153,8 +154,8 @@
         <h3 class="rec-sub">탐정 뱃지 <small id="dvBadgeN"></small></h3>
         <ul id="dvBadges" class="dv-badges"></ul>
       </div>
-      <h3 class="rec-sub">스티커 모음</h3>
-      <div id="stickers" class="stickers" aria-label="모은 스티커"></div>
+      <h3 class="rec-sub">주제별로 푼 퍼즐</h3>
+      <ul id="stickers" class="topic-sum" aria-label="주제별로 푼 퍼즐"></ul>
       <h3 class="rec-sub">최근 기록</h3>
       <ul id="hList" class="h-list"></ul>
       <p class="rec-foot"><span id="hMore"></span><span>기록은 이 기기에만 저장돼요</span></p>
@@ -203,12 +204,12 @@
   <button type="button" id="fabNew" class="fab" aria-label="새 퍼즐 만들기"><span class="fab-ic"><svg class="ic-tiles" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="4" fill="#fff"/><rect x="26" y="4" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(12 35 13)"/><rect x="4" y="26" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(-10 13 35)"/><rect x="26" y="26" width="18" height="18" rx="4" fill="#fff"/><text x="13" y="18.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">가</text><text x="35" y="40.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">나</text></svg></span>새 퍼즐</button>
   <div id="win" class="win" hidden><span>🎉</span>다 찾았어요!</div>
 
-  <script src="words.js?v=12182059"></script>
-  <script src="detective.js?v=12182059"></script>
-  <script src="flags.js?v=12182059"></script>
-  <script src="extras.js?v=12182059"></script>
-  <script src="app.js?v=12182059"></script>
-  <script src="hero.js?v=12182059"></script>
-  <script src="shop.js?v=12182059"></script>
+  <script src="words.js?v=12182107"></script>
+  <script src="detective.js?v=12182107"></script>
+  <script src="flags.js?v=12182107"></script>
+  <script src="extras.js?v=12182107"></script>
+  <script src="app.js?v=12182107"></script>
+  <script src="hero.js?v=12182107"></script>
+  <script src="shop.js?v=12182107"></script>
 </body>
 </html>

@@ -512,25 +512,26 @@
     document.getElementById("hToday").textContent = st.today;
     document.getElementById("hTotal").textContent = st.total;
     document.getElementById("hStreak").textContent = st.streak;
+    // 주제별로 몇 장 풀었는지 한 줄로 (스티커를 하나씩 늘어놓지 않음)
     const board = document.getElementById("stickers");
-    board.innerHTML = "";
-    const show = a.slice(-40);
-    show.forEach((r, i) => {
-      const s = el("span", "sticker" + (fresh && i === show.length - 1 ? " new" : "")); s.innerHTML = window.TOPICS[r.topic] ? ico(window.TOPICS[r.topic]) : "⭐";
-      s.dataset.level = r.level;
-      s.title = `${fmtDate(r.t)} · ${window.TOPICS[r.topic].label} · ${LEVELS[r.level].label}`;
-      board.append(s);
-    });
-    for (let i = show.length; i < Math.max(20, Math.ceil(show.length / 10) * 10); i++) board.append(el("span", "sticker empty"));
+    const lastTopic = a.length ? a[a.length - 1].topic : null;
+    board.innerHTML = Object.keys(window.TOPICS).map(k => {
+      const T = window.TOPICS[k], rs = a.filter(r => r.topic === k);
+      const n = lv => rs.filter(r => r.level === lv).length;
+      const st = rs.reduce((m, r) => m + (r.count || 5) * ({ easy: 1, normal: 2, hard: 3 }[r.level] || 1), 0);
+      return `<li class="${rs.length ? "has" : ""}${fresh && k === lastTopic ? " new" : ""}"><span class="ts-ic">${ico(T)}</span>
+        <b>${T.label} <em>${rs.length}장</em></b>
+        <small>쉬움 ${n("easy")} · 보통 ${n("normal")} · 어려움 ${n("hard")}</small><i>★ ${st}</i></li>`;
+    }).join("");
     const list = document.getElementById("hList");
     list.innerHTML = a.length ? "" : `<li class="h-empty">아직 기록이 없어요. 퍼즐을 다 풀면 여기에 쌓여요.</li>`;
-    a.slice(-8).reverse().forEach(r => {
+    a.slice(-5).reverse().forEach(r => {
       const T = window.TOPICS[r.topic], L = LEVELS[r.level];
       const li = el("li");
-      li.innerHTML = `<span>${ico(T)}</span><b>${T.label} · ${L.label}</b><small>낱말 ${r.count}개 · ${fmtTime(r.secs)}</small><time>${fmtDate(r.t)}</time>`;
+      li.innerHTML = `<span>${ico(T)}</span><b>${T.label} · ${L.label} <em class="h-star">★ ${(r.count || 5) * ({ easy: 1, normal: 2, hard: 3 }[r.level] || 1)}</em></b><small>낱말 ${r.count}개 · ${fmtTime(r.secs)}</small><time>${fmtDate(r.t)}</time>`;
       list.append(li);
     });
-    document.getElementById("hMore").textContent = a.length > 8 ? `최근 8개만 보여요 (모두 ${a.length}개)` : "";
+    document.getElementById("hMore").textContent = a.length > 5 ? `최근 5개만 보여요 (모두 ${a.length}장)` : "";
     if (window.HPDetective) window.HPDetective.render(a);
   }
   function confetti() {
@@ -577,8 +578,8 @@
         const D = window.HPDetective, before = D && D.compute(window.HPHistory.all());
         window.HPHistory.add({ t: Date.now(), topic: state.topic, level: state.level, count: p.words.length, secs });
         renderHistory(true);
-        const got = { easy: 1, normal: 2, hard: 3 }[state.level];
-        win.innerHTML = `<span>${ico(T)}</span><div>다 찾았어요!<small>별 ${got}개 · 스티커 1개 받았어요 · ${fmtTime(secs)}</small></div>`;
+        const got = p.words.length * { easy: 1, normal: 2, hard: 3 }[state.level];
+        win.innerHTML = `<span>${ico(T)}</span><div>다 찾았어요!<small>별 ${got}개 받았어요 · ${fmtTime(secs)}</small></div>`;
         if (D) D.celebrate(before, D.compute(window.HPHistory.all()));
       } else {
         win.innerHTML = `<span>🎉</span><div>다 찾았어요!<small>정답을 본 퍼즐은 스티커가 없어요</small></div>`;
@@ -592,6 +593,8 @@
     document.getElementById("countMinus").disabled = state.count <= L.min;
     document.getElementById("countPlus").disabled = state.count >= L.max;
     document.getElementById("countRange").textContent = `${L.min}~${L.max}개`;
+    const sw = document.getElementById("countStars");
+    if (sw) sw.textContent = `다 풀면 별 ${p.words.length * ({ easy: 1, normal: 2, hard: 3 }[state.level])}개`;
     // 넓은 화면: 찾을 낱말 목록 바로 아래 「새 퍼즐」 버튼 (목록과 함께 따라옴)
     const nb = el("button", "words-new"); nb.type = "button";
     nb.innerHTML = `<span class="fab-ic"><svg class="ic-tiles" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="4" fill="#fff"/><rect x="26" y="4" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(12 35 13)"/><rect x="4" y="26" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(-10 13 35)"/><rect x="26" y="26" width="18" height="18" rx="4" fill="#fff"/><text x="13" y="18.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">가</text><text x="35" y="40.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">나</text></svg></span>새 퍼즐`;
