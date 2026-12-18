@@ -147,7 +147,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .sheet-fields{display:flex;gap:14px;font-size:14px;color:var(--muted)}
 .sheet-fields label{display:flex;align-items:flex-end;gap:6px}
 .sheet-fields span{display:inline-block;width:86px;border-bottom:1.5px solid var(--line);height:18px}
-.sheet-note{margin:0;font-size:14px;color:var(--muted)}
+.sheet-note{margin:0;width:fit-content;align-self:flex-start;padding:6px 14px;border-radius:999px;background:#fde6dc;color:#b23c17;font-size:16px;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
 .sheet-body{display:grid;justify-items:center;gap:18px}
 .grid-wrap{position:relative;width:var(--gw);aspect-ratio:1}
@@ -280,7 +280,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   .sheet ~ .sheet{break-before:page;page-break-before:always}
   .no-print{display:none!important}
   .sheet-h{font-size:30pt}
-  .sheet-note{font-size:11pt}
+  .sheet-note{font-size:12pt;padding:1.5mm 4mm}
   .word{font-size:17pt}
   .words-h{font-size:15pt}
   .sheet-fields span{width:30mm}

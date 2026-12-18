@@ -76,13 +76,59 @@
       if (levelKey === "easy") filler = COMMON.filter(c => !used.has(c));
       else if (levelKey === "normal") filler = COMMON;
       else filler = [...COMMON, ...Array.from(pool.join(""))];
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!board[y][x]) board[y][x] = pick(r, filler);
-      // 낱말이 두 번 나오면 다시
-      if (chosen.some(w => countWord(board, w, L.dirs) !== 1)) continue;
+      // 목록에 없는 같은 주제 낱말(예: 나라 퍼즐 속 「태국」)이 우연히 생기지 않게:
+      // 빈칸을 채운 뒤, 문제가 되는 줄의 빈칸 글자만 바꿔 가며 고친다
+      const fixed = board.map(row => row.map(c => !!c));
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!fixed[y][x]) board[y][x] = pick(r, filler);
+      const others = new Set(allTopicWords(topicKey).filter(w => !chosen.some(c => c.includes(w) || [...c].reverse().join("").includes(w))));
+      const targets = new Set(chosen);
+      const maxL = Math.max(...[...others, ...chosen].map(w => w.length));
+      let clean = false;
+      for (let f = 0; f < 300; f++) {
+        const bad = findBad(board, others, targets, maxL, fixed);
+        if (!bad) { clean = true; break; }
+        if (!bad.length) break;
+        const [bx, by] = pick(r, bad);
+        board[by][bx] = pick(r, filler);
+      }
+      if (!clean) continue;
       placed.sort((a, b) => chosen.indexOf(a.word) - chosen.indexOf(b.word));
       const listOrder = shuffle(rng(seed + 7), [...placed]);
       return { topicKey, levelKey, seed, size: N, board, words: listOrder };
     }
+    return null;
+  }
+  const ALL_DIRS = [[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,-1],[-1,1]];
+  const topicWordCache = {};
+  function allTopicWords(tk) {
+    const t = window.TOPICS[tk];
+    return topicWordCache[tk] || (topicWordCache[tk] = [...new Set([...t.easy, ...t.more])].filter(w => w.length >= 2));
+  }
+  // 판을 모든 방향으로 읽어서, 목록 밖 주제 낱말이나 두 번 나온 낱말이 있으면
+  // 그 자리의 바꿀 수 있는 칸들을 돌려줌 (문제없으면 null)
+  function findBad(board, others, targets, maxL, fixed) {
+    const N = board.length, seen = {};
+    let badCells = null;
+    for (const [dx, dy] of ALL_DIRS) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      let str = "";
+      for (let i = 0; i < maxL; i++) {
+        const nx = x + dx * i, ny = y + dy * i;
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N) break;
+        str += board[ny][nx];
+        if (i === 0) continue;
+        const isOther = others.has(str), isTarget = targets.has(str);
+        if (isTarget) seen[str] = (seen[str] || 0) + 1;
+        if (isOther || (isTarget && seen[str] > 1)) {
+          const cells = [];
+          for (let k = 0; k <= i; k++) { const cx = x + dx * k, cy = y + dy * k; if (!fixed[cy][cx]) cells.push([cx, cy]); }
+          if (cells.length) return cells;
+          badCells = badCells || [];
+        }
+      }
+    }
+    if (badCells) return badCells;
+    // 숨긴 낱말이 빠짐없이 한 번씩 있는지
+    for (const w of targets) if (!seen[w]) return [];
     return null;
   }
   function countWord(board, w, dirs) {
