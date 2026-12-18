@@ -157,7 +157,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .marks{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;pointer-events:none}
 .mark{stroke-width:.74;stroke-linecap:round;opacity:.42}
 .mark.temp{opacity:1}
-.mark.reveal{opacity:.3;stroke-dasharray:.02 .16;stroke-width:.7}
+.mark.peek{opacity:.45;stroke-width:.7}
 .mark.pop{animation:pop .32s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes pop{from{stroke-width:.2}to{stroke-width:.74}}
 .grid.shake{animation:shake .3s ease}
@@ -284,7 +284,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   .word{font-size:17pt}
   .words-h{font-size:15pt}
   .sheet-fields span{width:30mm}
-  .mark.temp,.mark.reveal{display:none}
+  .mark.temp,.mark.peek{display:none}
   .sheet:not(.is-answer) .mark{display:none}
   .sheet:not(.is-answer) .word.done .wtxt{text-decoration:none;color:inherit}
   .sheet:not(.is-answer) .word.done .box{background:none;border-color:var(--line)}
