@@ -292,11 +292,21 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   .fab.on{transform:translateX(-50%)}.fab:active{transform:translateX(-50%) scale(.94)}}
 @media (prefers-reduced-motion:reduce){.sheet.deal .grid .cell,.sheet.deal .words .word{animation:none}}
 
+
+.words-new{display:none}
+@media screen and (min-width:900px){
+  .fab{display:none!important}
+  .stage .words-new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;padding:16px 10px;border-radius:16px;
+    background:var(--accent);color:#fff;font-family:var(--title-font);font-size:22px;box-shadow:0 8px 18px -8px rgba(228,87,46,.7),0 3px 0 #b8431f}
+  .stage .words-new:active{transform:translateY(2px);box-shadow:0 1px 0 #b8431f}
+  .stage .words-new:hover .fab-ic{animation:spin .6s ease}
+}
+
 /* ================= 인쇄 (A4) ================= */
 @page{size:A4;margin:0}
 @media print{
   html,body{background:#fff!important}
-  .top,.panel,.tip,.bottom,.win,.downloads,.hero,.numbers,.steps,.make-h,.record,.confetti,.fab{display:none!important}
+  .top,.panel,.tip,.bottom,.win,.downloads,.hero,.numbers,.steps,.make-h,.record,.confetti,.fab,.words-new{display:none!important}
   .mini{--gw:80mm}
   .app{width:auto;padding:0;margin:0}
   .stage,.book{display:block}

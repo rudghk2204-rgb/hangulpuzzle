@@ -540,6 +540,11 @@
     document.getElementById("countMinus").disabled = state.count <= L.min;
     document.getElementById("countPlus").disabled = state.count >= L.max;
     document.getElementById("countRange").textContent = `${L.min}~${L.max}개`;
+    // 넓은 화면: 찾을 낱말 목록 바로 아래 「새 퍼즐」 버튼 (목록과 함께 따라옴)
+    const nb = el("button", "words-new"); nb.type = "button";
+    nb.innerHTML = `<span class="fab-ic">🔄</span>새 퍼즐`;
+    nb.addEventListener("click", () => newPuzzleFromSheet());
+    sheet.querySelector(".words").append(nb);
     // 새 퍼즐 효과: 글자 칸이 물결처럼 뒤집히며 나타남
     if (state.deal) {
       state.deal = false;
@@ -570,11 +575,12 @@
   document.getElementById("hint").addEventListener("click", () => game.hint());
   // 따라다니는 「새 퍼즐」 버튼: 퍼즐이 화면에 보일 때만 나타남
   const fab = document.getElementById("fabNew");
-  fab.addEventListener("click", () => {
+  fab.addEventListener("click", () => newPuzzleFromSheet());
+  function newPuzzleFromSheet() {
     state.seed = 0; state.deal = true; build();
     const sh = stage.querySelector(".sheet"); const r = sh.getBoundingClientRect();
     if (r.top < 0 || r.top > innerHeight * 0.5) sh.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+  }
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(es => es.forEach(e => fab.classList.toggle("on", e.isIntersecting)), { threshold: 0.15 }).observe(stage);
   } else fab.classList.add("on");
