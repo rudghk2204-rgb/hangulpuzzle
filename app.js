@@ -542,7 +542,7 @@
     document.getElementById("countRange").textContent = `${L.min}~${L.max}개`;
     // 넓은 화면: 찾을 낱말 목록 바로 아래 「새 퍼즐」 버튼 (목록과 함께 따라옴)
     const nb = el("button", "words-new"); nb.type = "button";
-    nb.innerHTML = `<span class="fab-ic">🔄</span>새 퍼즐`;
+    nb.innerHTML = `<span class="fab-ic"><svg class="ic-tiles" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="4" fill="#fff"/><rect x="26" y="4" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(12 35 13)"/><rect x="4" y="26" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(-10 13 35)"/><rect x="26" y="26" width="18" height="18" rx="4" fill="#fff"/><text x="13" y="18.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">가</text><text x="35" y="40.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">나</text></svg></span>새 퍼즐`;
     nb.addEventListener("click", () => newPuzzleFromSheet());
     sheet.querySelector(".words").append(nb);
     // 새 퍼즐 효과: 글자 칸이 물결처럼 뒤집히며 나타남
@@ -550,6 +550,7 @@
       state.deal = false;
       sheet.querySelectorAll(".grid .cell").forEach(c => c.style.setProperty("--d", ((+c.dataset.x + +c.dataset.y) * 28) + "ms"));
       sheet.classList.add("deal");
+      setTimeout(() => sheet.classList.remove("deal"), 1400);  // 끝나면 치워야 힌트 반짝임이 보임
       window.HPSound && (window.HPSound.unlock(), window.HPSound.shuffle());
     }
     document.querySelectorAll("[data-topic-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.topicBtn === state.topic));

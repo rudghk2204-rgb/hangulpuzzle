@@ -8,7 +8,7 @@
   <meta property="og:title" content="낱말 탐정 — 누를 때마다 새 퍼즐" />
   <meta property="og:description" content="5가지 주제 × 3단계, A4로 바로 인쇄하는 한글 낱말 찾기 「낱말 탐정」" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=12181959" />
+  <link rel="stylesheet" href="style.css?v=12182004" />
 </head>
 <body>
   <div class="app">
@@ -116,8 +116,11 @@
 
     <section id="record" class="record" aria-labelledby="rec-h">
       <div class="rec-head">
-        <h2 id="rec-h">내 스티커판</h2>
-        <p>화면에서 한 장을 다 풀 때마다 스티커가 하나씩 붙어요.</p>
+        <div>
+          <h2 id="rec-h">내 스티커판</h2>
+          <p>화면에서 한 장을 다 풀 때마다 스티커가 하나씩 붙어요.</p>
+        </div>
+        <button type="button" id="hClear" class="rec-clear">🗑️ 기록 지우기</button>
       </div>
       <div class="rec-stats">
         <div><b id="hToday">0</b><span>오늘 푼 퍼즐</span></div>
@@ -127,7 +130,7 @@
       <div id="stickers" class="stickers" aria-label="모은 스티커"></div>
       <h3 class="rec-sub">최근 기록</h3>
       <ul id="hList" class="h-list"></ul>
-      <p class="rec-foot"><span id="hMore"></span><span>기록은 이 기기에만 저장돼요 · <button type="button" id="hClear" class="link-btn">기록 지우기</button></span></p>
+      <p class="rec-foot"><span id="hMore"></span><span>기록은 이 기기에만 저장돼요</span></p>
     </section>
     <section id="downloads" class="downloads" aria-labelledby="dl-h">
       <div class="dl-head">
@@ -169,12 +172,12 @@
       <p>프린터에서 <b>용지 A4</b>, <b>배율 100%</b>로 인쇄하면 딱 맞아요.</p>
     </footer>
   </div>
-  <button type="button" id="fabNew" class="fab" aria-label="새 퍼즐 만들기"><span class="fab-ic">🔄</span>새 퍼즐</button>
+  <button type="button" id="fabNew" class="fab" aria-label="새 퍼즐 만들기"><span class="fab-ic"><svg class="ic-tiles" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="4" fill="#fff"/><rect x="26" y="4" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(12 35 13)"/><rect x="4" y="26" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(-10 13 35)"/><rect x="26" y="26" width="18" height="18" rx="4" fill="#fff"/><text x="13" y="18.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">가</text><text x="35" y="40.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">나</text></svg></span>새 퍼즐</button>
   <div id="win" class="win" hidden><span>🎉</span>다 찾았어요!</div>
 
-  <script src="words.js?v=12181959"></script>
-  <script src="extras.js?v=12181959"></script>
-  <script src="app.js?v=12181959"></script>
-  <script src="hero.js?v=12181959"></script>
+  <script src="words.js?v=12182004"></script>
+  <script src="extras.js?v=12182004"></script>
+  <script src="app.js?v=12182004"></script>
+  <script src="hero.js?v=12182004"></script>
 </body>
 </html>
