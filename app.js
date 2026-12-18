@@ -282,6 +282,33 @@
     return page;
   }
 
+  /* ---------- 나라 낱말 국기 (찾은 낱말을 누르면 크게) ---------- */
+  function addFlag(li, word) {
+    const url = window.flagUrl && window.flagUrl(word, 80);
+    if (!url || li.querySelector(".wflag")) return;
+    const im = el("img", "wflag"); im.src = url; im.alt = ""; im.draggable = false;
+    li.append(im); li.classList.add("has-flag");
+    li.setAttribute("role", "button"); li.tabIndex = 0; li.title = "눌러서 국기 보기";
+    const open = () => showFlag(word);
+    li.addEventListener("click", open);
+    li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  }
+  function showFlag(word) {
+    let pop = document.getElementById("flagPop");
+    if (!pop) {
+      pop = el("div", "flag-pop"); pop.id = "flagPop";
+      pop.innerHTML = `<div class="flag-card" role="dialog" aria-modal="true"><button type="button" class="flag-x" aria-label="닫기">✕</button><img alt="" /><b></b></div>`;
+      document.body.append(pop);
+      pop.addEventListener("click", e => { if (e.target === pop || e.target.closest(".flag-x")) pop.classList.remove("on"); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") pop.classList.remove("on"); });
+    }
+    pop.querySelector("img").src = window.flagUrl(word, 640);
+    pop.querySelector("img").alt = `${word} 국기`;
+    pop.querySelector("b").textContent = word;
+    pop.classList.remove("on"); void pop.offsetWidth; pop.classList.add("on");
+    window.HPSound && window.HPSound.hint && window.HPSound.hint();
+  }
+
   /* ---------- 화면에서 풀기 (끌어서 고르기) ---------- */
   function makePlayable(sheet, p, onWin) {
     const grid = sheet.querySelector(".grid"), svg = sheet.querySelector(".marks");
@@ -327,7 +354,9 @@
         found.add(hit.word);
         const i = p.words.indexOf(hit);
         drawMark(svg, hit, HUES[i % HUES.length], "pop");
-        sheet.querySelector(`.word[data-word="${hit.word}"]`).classList.add("done");
+        const doneLi = sheet.querySelector(`.word[data-word="${hit.word}"]`);
+        doneLi.classList.add("done");
+        addFlag(doneLi, hit.word);
         if (found.size === p.words.length) {
           S && S.win();
           onWin && onWin({ secs: Math.round((Date.now() - (startedAt || Date.now())) / 1000), peeked });
