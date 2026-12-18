@@ -176,7 +176,10 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .bottom{margin-top:22px;text-align:center;color:var(--muted);font-size:14px}
 .win{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;padding:18px 28px;border-radius:20px;
   background:var(--ink);color:var(--paper);font-family:var(--title-font);font-size:28px;box-shadow:0 20px 60px rgba(0,0,0,.25);z-index:9}
-.win span{font-size:34px}
+.win span{font-size:40px}
+.win div{display:grid;gap:2px}
+.win small{font-family:"Pretendard",sans-serif;font-size:14px;font-weight:600;opacity:.8}
+.win{pointer-events:none}
 .win[hidden]{display:none}
 .win.show{animation:winIn .45s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes winIn{from{opacity:0;transform:translate(-50%,-40%) scale(.9)}}
@@ -202,11 +205,72 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .grid-wrap{background:#fff}
 .sheet-head{padding-bottom:12px;border-bottom:2px solid var(--ink)}
 
+
+/* 낱말 수 */
+.count-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.count-row small{color:var(--muted);font-size:13.5px}
+.stepper{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+.stepper button{width:40px;height:38px;border-radius:10px;background:var(--paper);font-size:22px;font-weight:700;line-height:1;box-shadow:0 1px 0 var(--line)}
+.stepper button:disabled{opacity:.35;cursor:default}
+.stepper b{min-width:58px;text-align:center;font-size:17px}
+.btn-ghost{background:transparent;border:1px solid var(--line)}
+.btn-ghost[aria-pressed="true"]{background:transparent;color:var(--muted)}
+
+/* 색종이 */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:fall 2.2s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+
+/* 스티커판 */
+.record{margin-top:28px;padding:24px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
+.rec-head h2{margin:0;font-family:var(--title-font);font-weight:700;font-size:26px}
+.rec-head p{margin:4px 0 16px;color:var(--muted);font-size:15px}
+.rec-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.rec-stats div{display:grid;justify-items:center;padding:14px 8px;border-radius:14px;background:var(--soft)}
+.rec-stats b{font-family:var(--title-font);font-size:32px;line-height:1.1;color:var(--accent)}
+.rec-stats span{font-size:13.5px;color:var(--muted)}
+.stickers{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;padding:16px;border-radius:16px;
+  background:repeating-linear-gradient(45deg,#fbf6ec 0 10px,#f7f0e2 10px 20px);border:1.5px dashed var(--line)}
+.sticker{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#fff;font-size:clamp(22px,3.6vw,40px);
+  box-shadow:0 2px 0 rgba(43,45,66,.12),0 4px 10px -4px rgba(43,45,66,.3);position:relative}
+.sticker[data-level="normal"]{box-shadow:0 0 0 3px #ffd27a,0 4px 10px -4px rgba(43,45,66,.3)}
+.sticker[data-level="hard"]{box-shadow:0 0 0 3px #e4572e,0 4px 10px -4px rgba(43,45,66,.3)}
+.sticker.empty{background:transparent;box-shadow:inset 0 0 0 2px #e8dfcd}
+.sticker.new{animation:stick .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes stick{0%{transform:scale(2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
+.rec-sub{margin:18px 0 8px;font-size:16px}
+.h-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.h-list li{display:grid;grid-template-columns:32px 1fr auto;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.h-list li span{grid-row:span 2;font-size:24px}
+.h-list li b{font-size:15.5px}
+.h-list li small{grid-column:2;color:var(--muted);font-size:13px}
+.h-list li time{grid-row:1 / span 2;grid-column:3;color:var(--muted);font-size:13px}
+.h-list .h-empty{display:block;color:var(--muted);font-size:14.5px;text-align:center;padding:16px}
+.rec-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:13px;color:var(--muted)}
+.link-btn{color:var(--muted);text-decoration:underline;font-size:13px;padding:0}
+
+/* 넓은 화면·태블릿 가로: 글자판 왼쪽, 낱말 오른쪽 */
+@media screen and (min-width:900px){
+  .app{width:min(1080px,100%)}
+  .stage .sheet{width:100%;padding:28px 34px 20px}
+  .stage .sheet-body{grid-template-columns:auto minmax(220px,1fr);align-items:start;justify-items:stretch;gap:34px}
+  .stage .sheet{--gw:min(600px,calc(100vh - 250px),calc(100vw - 420px))}
+  .stage .grid-wrap{justify-self:start}
+  .stage .words{position:sticky;top:20px;padding:18px;border-radius:16px;background:var(--soft)}
+  .stage .words-ul{grid-template-columns:1fr;gap:10px}
+  .stage .word{font-size:22px}
+}
+@media (max-width:560px){
+  .stickers{grid-template-columns:repeat(6,1fr);padding:12px;gap:7px}
+  .rec-stats b{font-size:26px}
+  .record{padding:18px 14px}
+}
+
 /* ================= 인쇄 (A4) ================= */
 @page{size:A4;margin:0}
 @media print{
   html,body{background:#fff!important}
-  .top,.panel,.tip,.bottom,.win,.downloads,.hero,.numbers,.steps,.make-h{display:none!important}
+  .top,.panel,.tip,.bottom,.win,.downloads,.hero,.numbers,.steps,.make-h,.record,.confetti{display:none!important}
   .mini{--gw:80mm}
   .app{width:auto;padding:0;margin:0}
   .stage,.book{display:block}
@@ -297,5 +361,5 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .mini-h{margin:0 0 6px;font-weight:700;font-size:15px}
 .mini .cell{cursor:default}
 /* 묶음 인쇄 화면 (PDF 만들기용) */
-.book-mode .top,.book-mode .panel,.book-mode .tip,.book-mode .bottom,.book-mode .stage,.book-mode .downloads,.book-mode .hero,.book-mode .numbers,.book-mode .steps,.book-mode .make-h{display:none}
+.book-mode .top,.book-mode .panel,.book-mode .tip,.book-mode .bottom,.book-mode .stage,.book-mode .downloads,.book-mode .hero,.book-mode .numbers,.book-mode .steps,.book-mode .make-h,.book-mode .record{display:none}
 .book-mode .book{display:grid;gap:24px;justify-items:center}

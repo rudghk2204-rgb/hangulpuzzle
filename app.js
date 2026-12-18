@@ -1,11 +1,11 @@
 /* 한글 낱말 찾기 — 퍼즐 만들기 · 화면에서 풀기 · A4 인쇄 */
 (() => {
   const LEVELS = {
-    easy:   { label: "쉬움",   stars: 1, size: 6,  count: 5,  minLen: 2, maxLen: 3,
+    easy:   { label: "쉬움",   stars: 1, size: 6,  count: 5,  min: 3, max: 7,  minLen: 2, maxLen: 3,
               dirs: [[1,0],[0,1]], note: "→ 오른쪽, ↓ 아래로만 숨어 있어요" },
-    normal: { label: "보통",   stars: 2, size: 8,  count: 7,  minLen: 2, maxLen: 4,
+    normal: { label: "보통",   stars: 2, size: 8,  count: 7,  min: 5, max: 10,  minLen: 2, maxLen: 4,
               dirs: [[1,0],[0,1],[1,1]], note: "→ ↓ ↘ 세 방향으로 숨어 있어요" },
-    hard:   { label: "어려움", stars: 3, size: 10, count: 10, minLen: 2, maxLen: 6,
+    hard:   { label: "어려움", stars: 3, size: 10, count: 10, min: 7, max: 14, minLen: 2, maxLen: 6,
               dirs: [[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,-1],[-1,1]], note: "여덟 방향, 거꾸로도 숨어 있어요" },
   };
   const COMMON = Array.from("가나다라마바사아자차카타파하고노도로모보소오조호구누두루무부수우주후기니디리미비시이지히거너더러머버서어저허");
@@ -29,8 +29,9 @@
     return pool;
   }
 
-  function makePuzzle(topicKey, levelKey, seed) {
+  function makePuzzle(topicKey, levelKey, seed, count) {
     const L = LEVELS[levelKey], r = rng(seed), N = L.size;
+    const want = count || L.count;
     const pool = wordPool(topicKey, levelKey);
     for (let attempt = 0; attempt < 400; attempt++) {
       let words = shuffle(r, [...pool]);
@@ -38,7 +39,7 @@
       // 같은 글자로 시작·포함되는 말이 겹치지 않게 (예: 버스 / 고속버스)
       const chosen = [];
       for (const w of words) {
-        if (chosen.length >= L.count) break;
+        if (chosen.length >= want) break;
         if (chosen.some(c => c.includes(w) || w.includes(c))) continue;
         chosen.push(w);
       }
@@ -219,7 +220,8 @@
   function makePlayable(sheet, p, onWin) {
     const grid = sheet.querySelector(".grid"), svg = sheet.querySelector(".marks");
     const found = new Set();
-    let start = null, temp = null;
+    const S = window.HPSound;
+    let start = null, temp = null, lastLen = 0, startedAt = 0, peeked = false;
     const cellAt = (e) => {
       const t = document.elementFromPoint(e.clientX, e.clientY);
       return t && t.classList && t.classList.contains("cell") && grid.contains(t) ? { x: +t.dataset.x, y: +t.dataset.y } : null;
@@ -232,7 +234,9 @@
     };
     grid.addEventListener("pointerdown", (e) => {
       const c = cellAt(e); if (!c) return;
-      e.preventDefault(); start = c;
+      e.preventDefault(); start = c; lastLen = 1;
+      if (!startedAt) startedAt = Date.now();
+      S && (S.unlock(), S.tick(0));
       grid.setPointerCapture(e.pointerId);
       temp = drawMark(svg, { ...c, dx: 0, dy: 0, len: 1 }, "var(--sel)", "temp");
     });
@@ -242,6 +246,7 @@
       const l = lineTo(start, c); if (!l) return;
       temp.setAttribute("x2", l.x + l.dx * (l.len - 1) + 0.5); temp.setAttribute("y2", l.y + l.dy * (l.len - 1) + 0.5);
       temp._l = l;
+      if (l.len !== lastLen) { lastLen = l.len; S && S.tick(l.len - 1); }
     });
     const end = () => {
       if (!start) return;
@@ -257,8 +262,12 @@
         const i = p.words.indexOf(hit);
         drawMark(svg, hit, HUES[i % HUES.length], "pop");
         sheet.querySelector(`.word[data-word="${hit.word}"]`).classList.add("done");
-        if (found.size === p.words.length) onWin && onWin();
+        if (found.size === p.words.length) {
+          S && S.win();
+          onWin && onWin({ secs: Math.round((Date.now() - (startedAt || Date.now())) / 1000), peeked });
+        } else S && S.ok();
       } else if (l.len > 1) {
+        S && S.miss();
         grid.classList.remove("shake"); void grid.offsetWidth; grid.classList.add("shake");
       }
     };
@@ -266,6 +275,7 @@
     grid.addEventListener("pointercancel", end);
     return {
       reveal(on) {
+        if (on) peeked = true;
         svg.querySelectorAll(".mark.reveal").forEach(m => m.remove());
         if (on) p.words.forEach((w, i) => { if (!found.has(w.word)) drawMark(svg, w, HUES[i % HUES.length], "reveal"); });
       }
@@ -284,6 +294,7 @@
     topic: qs.get("topic") || "animals",
     level: qs.get("level") || "easy",
     seed: +qs.get("seed") || newSeed(),
+    count: +qs.get("count") || 0,
     withAnswer: false,
   };
   function newSeed() { return 1000 + Math.floor(Math.random() * 899000); }
@@ -368,8 +379,60 @@
   const stage = document.getElementById("stage");
   let game = null;
 
+  function fmtTime(s) { return s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`; }
+  function fmtDate(t) { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
+  function renderHistory(fresh) {
+    const H = window.HPHistory; if (!H) return;
+    const a = H.all(), st = H.stats();
+    document.getElementById("hToday").textContent = st.today;
+    document.getElementById("hTotal").textContent = st.total;
+    document.getElementById("hStreak").textContent = st.streak;
+    const board = document.getElementById("stickers");
+    board.innerHTML = "";
+    const show = a.slice(-40);
+    show.forEach((r, i) => {
+      const s = el("span", "sticker" + (fresh && i === show.length - 1 ? " new" : ""), window.TOPICS[r.topic] ? window.TOPICS[r.topic].emoji : "⭐");
+      s.dataset.level = r.level;
+      s.title = `${fmtDate(r.t)} · ${window.TOPICS[r.topic].label} · ${LEVELS[r.level].label}`;
+      board.append(s);
+    });
+    for (let i = show.length; i < Math.max(20, Math.ceil(show.length / 10) * 10); i++) board.append(el("span", "sticker empty"));
+    const list = document.getElementById("hList");
+    list.innerHTML = a.length ? "" : `<li class="h-empty">아직 기록이 없어요. 퍼즐을 다 풀면 여기에 쌓여요.</li>`;
+    a.slice(-8).reverse().forEach(r => {
+      const T = window.TOPICS[r.topic], L = LEVELS[r.level];
+      const li = el("li");
+      li.innerHTML = `<span>${T.emoji}</span><b>${T.label} · ${L.label}</b><small>낱말 ${r.count}개 · ${fmtTime(r.secs)}</small><time>${fmtDate(r.t)}</time>`;
+      list.append(li);
+    });
+    document.getElementById("hMore").textContent = a.length > 8 ? `최근 8개만 보여요 (모두 ${a.length}개)` : "";
+  }
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = el("div", "confetti");
+    const colors = ["#e4572e", "#ffb74d", "#4fc3f7", "#81c784", "#ba68c8", "#f06292"];
+    for (let i = 0; i < 70; i++) {
+      const c = el("i");
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = colors[i % colors.length];
+      c.style.animationDelay = Math.random() * 0.4 + "s";
+      c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+      c.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      box.append(c);
+    }
+    document.body.append(box);
+    setTimeout(() => box.remove(), 2600);
+  }
+  document.getElementById("hClear").addEventListener("click", () => {
+    if (confirm("이 기기에 쌓인 푼 기록과 스티커를 모두 지울까요? 되돌릴 수 없어요.")) { window.HPHistory.clear(); renderHistory(); }
+  });
+  renderHistory();
+
   function build() {
-    const p = makePuzzle(state.topic, state.level, state.seed);
+    const L = LEVELS[state.level];
+    if (!state.count || state.count < L.min || state.count > L.max) state.count = L.count;
+    let p = null;
+    for (let c = state.count; !p && c >= L.min; c--) p = makePuzzle(state.topic, state.level, state.seed, c);
     stage.innerHTML = "";
     const sheet = renderSheet(p);
     stage.append(sheet);
@@ -377,22 +440,44 @@
     ans.classList.add("print-answer");
     if (!state.withAnswer) ans.classList.add("no-print");
     stage.append(ans);
-    game = makePlayable(sheet, p, () => {
+    game = makePlayable(sheet, p, ({ secs, peeked }) => {
       const win = document.getElementById("win");
+      const T = window.TOPICS[state.topic];
+      if (!peeked && window.HPHistory) {
+        window.HPHistory.add({ t: Date.now(), topic: state.topic, level: state.level, count: p.words.length, secs });
+        renderHistory(true);
+        win.innerHTML = `<span>${T.emoji}</span><div>다 찾았어요!<small>스티커 1개 받았어요 · ${fmtTime(secs)}</small></div>`;
+      } else {
+        win.innerHTML = `<span>🎉</span><div>다 찾았어요!<small>정답을 본 퍼즐은 스티커가 없어요</small></div>`;
+      }
+      confetti();
       win.hidden = false; win.classList.remove("show"); void win.offsetWidth; win.classList.add("show");
-      setTimeout(() => { win.hidden = true; }, 2600);
+      setTimeout(() => { win.hidden = true; }, 3200);
     });
+    const cv = document.getElementById("countVal");
+    cv.textContent = `${p.words.length}개`;
+    document.getElementById("countMinus").disabled = state.count <= L.min;
+    document.getElementById("countPlus").disabled = state.count >= L.max;
+    document.getElementById("countRange").textContent = `${L.min}~${L.max}개`;
     document.getElementById("reveal").setAttribute("aria-pressed", "false");
     document.querySelectorAll("[data-topic-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.topicBtn === state.topic));
     document.querySelectorAll("[data-level-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.levelBtn === state.level));
     document.body.dataset.topic = state.topic;
     const u = new URL(location.href);
-    u.searchParams.set("topic", state.topic); u.searchParams.set("level", state.level); u.searchParams.set("seed", state.seed);
+    u.searchParams.set("topic", state.topic); u.searchParams.set("level", state.level); u.searchParams.set("seed", state.seed); u.searchParams.set("count", state.count);
     history.replaceState(null, "", u);
   }
 
   document.querySelectorAll("[data-topic-btn]").forEach(b => b.addEventListener("click", () => { state.topic = b.dataset.topicBtn; state.seed = newSeed(); build(); }));
-  document.querySelectorAll("[data-level-btn]").forEach(b => b.addEventListener("click", () => { state.level = b.dataset.levelBtn; state.seed = newSeed(); build(); }));
+  document.querySelectorAll("[data-level-btn]").forEach(b => b.addEventListener("click", () => { state.level = b.dataset.levelBtn; state.count = 0; state.seed = newSeed(); build(); }));
+  document.getElementById("countMinus").addEventListener("click", () => { state.count--; state.seed = newSeed(); build(); });
+  document.getElementById("countPlus").addEventListener("click", () => { state.count++; state.seed = newSeed(); build(); });
+  // 소리 켜기·끄기
+  const muteBtn = document.getElementById("mute");
+  const paintMute = () => { const m = window.HPSound && window.HPSound.muted;
+    muteBtn.setAttribute("aria-pressed", m ? "true" : "false"); muteBtn.textContent = m ? "🔇 소리 꺼짐" : "🔊 소리 켜짐"; };
+  muteBtn.addEventListener("click", () => { const S = window.HPSound; S.unlock(); S.setMuted(!S.muted); paintMute(); if (!S.muted) S.ok(); });
+  paintMute();
   document.getElementById("new").addEventListener("click", () => { state.seed = newSeed(); build(); });
   document.getElementById("print").addEventListener("click", () => window.print());
   document.getElementById("reveal").addEventListener("click", (e) => {

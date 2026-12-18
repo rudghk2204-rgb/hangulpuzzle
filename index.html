@@ -89,10 +89,22 @@
           <button type="button" data-level-btn="hard"><b>어려움</b><small>10×10 · 10개</small></button>
         </div>
       </div>
+      <div class="field">
+        <span class="field-label">낱말</span>
+        <div class="count-row">
+          <div class="stepper" role="group" aria-label="찾을 낱말 수">
+            <button type="button" id="countMinus" aria-label="낱말 하나 줄이기">−</button>
+            <b id="countVal">5개</b>
+            <button type="button" id="countPlus" aria-label="낱말 하나 늘리기">+</button>
+          </div>
+          <small>이 단계는 <span id="countRange">3~7개</span>까지 고를 수 있어요</small>
+        </div>
+      </div>
       <div class="actions">
         <button type="button" id="new" class="btn btn-main">새 퍼즐 만들기</button>
         <button type="button" id="reveal" class="btn" aria-pressed="false">정답 보기</button>
         <button type="button" id="print" class="btn">인쇄하기</button>
+        <button type="button" id="mute" class="btn btn-ghost" aria-pressed="false">🔊 소리 켜짐</button>
         <label class="check"><input type="checkbox" id="withAnswer" /> 정답지도 같이 인쇄</label>
       </div>
     </section>
@@ -101,6 +113,22 @@
 
     <main id="stage" class="stage"></main>
     <div id="book" class="book"></div>
+
+    <section id="record" class="record" aria-labelledby="rec-h">
+      <div class="rec-head">
+        <h2 id="rec-h">내 스티커판</h2>
+        <p>화면에서 한 장을 다 풀 때마다 스티커가 하나씩 붙어요.</p>
+      </div>
+      <div class="rec-stats">
+        <div><b id="hToday">0</b><span>오늘 푼 퍼즐</span></div>
+        <div><b id="hTotal">0</b><span>모두 푼 퍼즐</span></div>
+        <div><b id="hStreak">0</b><span>연속으로 푼 날</span></div>
+      </div>
+      <div id="stickers" class="stickers" aria-label="모은 스티커"></div>
+      <h3 class="rec-sub">최근 기록</h3>
+      <ul id="hList" class="h-list"></ul>
+      <p class="rec-foot"><span id="hMore"></span><span>기록은 이 기기에만 저장돼요 · <button type="button" id="hClear" class="link-btn">기록 지우기</button></span></p>
+    </section>
     <section id="downloads" class="downloads" aria-labelledby="dl-h">
       <div class="dl-head">
         <h2 id="dl-h">주제별 PDF 받기</h2>
@@ -144,6 +172,7 @@
   <div id="win" class="win" hidden><span>🎉</span>다 찾았어요!</div>
 
   <script src="words.js"></script>
+  <script src="extras.js"></script>
   <script src="app.js"></script>
   <script src="hero.js"></script>
 </body>
