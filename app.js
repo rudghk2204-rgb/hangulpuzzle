@@ -314,7 +314,7 @@
     const grid = sheet.querySelector(".grid"), svg = sheet.querySelector(".marks");
     const found = new Set();
     const S = window.HPSound;
-    let start = null, temp = null, lastLen = 0, startedAt = 0, peeked = false, hintIdx = -1;
+    let start = null, temp = null, lastLen = 0, startedAt = 0, peeked = false, hintIdx = -1, tapN = -1;
     const cellAt = (e) => {
       const t = document.elementFromPoint(e.clientX, e.clientY);
       return t && t.classList && t.classList.contains("cell") && grid.contains(t) ? { x: +t.dataset.x, y: +t.dataset.y } : null;
@@ -346,6 +346,12 @@
       const l = temp && (temp._l || { ...start, dx: 0, dy: 0, len: 1 });
       temp && temp.remove(); temp = null; start = null;
       if (!l) return;
+      // 한 칸만 톡 누름: 이미 찾은 나라 낱말의 글자면 국기 보여 주기 (겹친 칸은 누를 때마다 번갈아)
+      if (l.len === 1 && window.flagUrl) {
+        const on = p.words.filter(w => found.has(w.word) && window.flagUrl(w.word) &&
+          Array.from({ length: w.len }, (_, k) => [w.x + w.dx * k, w.y + w.dy * k]).some(([cx, cy]) => cx === l.x && cy === l.y));
+        if (on.length) { tapN = (tapN + 1) % on.length; showFlag(on[tapN].word); return; }
+      }
       const read = []; for (let i = 0; i < l.len; i++) read.push(p.board[l.y + l.dy * i][l.x + l.dx * i]);
       const s = read.join(""), rs = [...read].reverse().join("");
       const hit = p.words.find(w => !found.has(w.word) && (w.word === s || w.word === rs) &&
