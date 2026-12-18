@@ -5,18 +5,18 @@
   const starOf = r => (r.count || 5) * (STAR[r.level] || 1);
   const RANKS = [
     { name: "새내기 탐정", at: 0, img: "img/rank1.png", say: "탐정 학교에 들어왔어요" },
-    { name: "꼬마 탐정", at: 50, img: "img/rank2.png", say: "첫 돋보기를 받았어요" },
-    { name: "견습 탐정", at: 150, img: "img/rank3.png", say: "선배 탐정을 따라다녀요" },
-    { name: "수습 탐정", at: 350, img: "img/rank4.png", say: "혼자서도 사건을 맡아요" },
-    { name: "정식 탐정", at: 700, img: "img/rank5.png", say: "탐정 학교를 마쳤어요", cert: "탐정 학교 수료증" },
-    { name: "베테랑 탐정", at: 1200, img: "img/rank6.png", say: "어려운 사건도 척척" },
-    { name: "명탐정", at: 2000, img: "img/rank7.png", say: "모두가 아는 명탐정", cert: "명탐정 자격증" },
-    { name: "수석 탐정", at: 3000, img: "img/rank8.png", say: "탐정들을 이끌어요" },
-    { name: "탐정 대장", at: 4500, img: "img/rank9.png", say: "탐정 학교의 대장이 됐어요" },
-    { name: "전설의 탐정", at: 6500, img: "img/rank10.png", say: "이야기 속 전설이 됐어요", cert: "전설의 탐정 인증서" },
+    { name: "꼬마 탐정", at: 30, img: "img/rank2.png", say: "첫 돋보기를 받았어요" },
+    { name: "견습 탐정", at: 100, img: "img/rank3.png", say: "선배 탐정을 따라다녀요" },
+    { name: "수습 탐정", at: 200, img: "img/rank4.png", say: "혼자서도 사건을 맡아요" },
+    { name: "정식 탐정", at: 350, img: "img/rank5.png", say: "탐정 학교를 마쳤어요", cert: "탐정 학교 수료증" },
+    { name: "베테랑 탐정", at: 550, img: "img/rank6.png", say: "어려운 사건도 척척" },
+    { name: "명탐정", at: 800, img: "img/rank7.png", say: "모두가 아는 명탐정", cert: "명탐정 자격증" },
+    { name: "수석 탐정", at: 1100, img: "img/rank8.png", say: "탐정들을 이끌어요" },
+    { name: "탐정 대장", at: 1500, img: "img/rank9.png", say: "탐정 학교의 대장이 됐어요" },
+    { name: "전설의 탐정", at: 2000, img: "img/rank10.png", say: "이야기 속 전설이 됐어요", cert: "전설의 탐정 인증서" },
   ];
-  // 전설의 탐정 다음은 별 2000개마다 한 단계씩 끝없이 (전설 2단계, 3단계 …)
-  const LEGEND_STEP = 2000;
+  // 전설의 탐정 다음은 별 500개마다 한 단계씩 끝없이 (전설 2단계, 3단계 …)
+  const LEGEND_STEP = 500;
   const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   function longestRun(days) {
     const ts = [...days].map(k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d).getTime(); }).sort((a, b) => a - b);
@@ -32,7 +32,7 @@
     { id: "five", name: "부지런 탐정", how: "하루에 퍼즐 5장을 풀면", img: "img/b-five.png", ok: s => s.maxDay >= 5 },
     { id: "hard", name: "어려움 정복", how: "어려움 단계를 3장 풀면", img: "img/b-hard.png", ok: s => s.hard >= 3 },
     { id: "topics", name: "다섯 주제 탐험", how: "다섯 주제를 한 번씩 다 풀면", img: "img/b-topics.png", ok: s => s.topics >= 5 },
-    { id: "stars", name: "별 1000개", how: "별을 1000개 모으면", img: "img/b-stars.png", ok: s => s.stars >= 1000 },
+    { id: "stars", name: "별 500개", how: "별을 500개 모으면", img: "img/b-stars.png", ok: s => s.stars >= 500 },
   ];
   function compute(list) {
     const perDay = {};
@@ -87,7 +87,7 @@
       const done = i <= s.rankIdx, here = i === s.rankIdx;
       return `<li class="stop${done ? " done" : ""}${here ? " here" : ""}${r.cert ? " has-cert" : ""}" style="--i:${i}">
         <span class="stop-badge"><img src="${r.img}" alt="" draggable="false">${here ? `<i class="stop-me" aria-label="지금 여기"><img src="img/brand.png" alt="" draggable="false"></i>` : ""}</span>
-        <b>${esc(r.name)}</b><small>별 ${r.at}개${i === RANKS.length - 1 ? " · 그다음은 2000개마다 한 단계씩" : ""}</small>
+        <b>${esc(r.name)}</b><small>별 ${r.at}개${i === RANKS.length - 1 ? " · 그다음은 500개마다 한 단계씩" : ""}</small>
         ${r.cert ? (done ? `<button type="button" class="stop-cert" data-cert="${i}">📜 ${esc(r.cert)} 받기</button>` : `<em class="stop-cert lock">📜 ${esc(r.cert)}</em>`) : ""}
       </li>`;
     }).join("");
