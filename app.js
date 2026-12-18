@@ -283,11 +283,14 @@
   }
 
   /* ---------- 나라 낱말 국기 (찾은 낱말을 누르면 크게) ---------- */
+  const flagCache = {};
   function addFlag(li, word) {
     const url = window.flagUrl && window.flagUrl(word, 80);
     if (!url || li.querySelector(".wflag")) return;
     const im = el("img", "wflag"); im.src = url; im.alt = ""; im.draggable = false;
     li.append(im); li.classList.add("has-flag");
+    // 큰 국기를 미리 받아 둬서 누르자마자 바로 뜨게
+    const big = new Image(); big.decoding = "async"; big.src = window.flagUrl(word, 640); flagCache[word] = big;
     li.setAttribute("role", "button"); li.tabIndex = 0; li.title = "눌러서 국기 보기";
     const open = () => showFlag(word);
     li.addEventListener("click", open);
@@ -302,7 +305,8 @@
       pop.addEventListener("click", e => { if (e.target === pop || e.target.closest(".flag-x")) pop.classList.remove("on"); });
       document.addEventListener("keydown", e => { if (e.key === "Escape") pop.classList.remove("on"); });
     }
-    pop.querySelector("img").src = window.flagUrl(word, 640);
+    const im = pop.querySelector("img"), c = flagCache[word];
+    im.src = c && c.complete ? c.src : window.flagUrl(word, 640);
     pop.querySelector("img").alt = `${word} 국기`;
     pop.querySelector("b").textContent = word;
     pop.classList.remove("on"); void pop.offsetWidth; pop.classList.add("on");
