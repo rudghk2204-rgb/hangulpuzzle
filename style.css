@@ -462,10 +462,10 @@ body:not(.book-mode) .sheet-fields{display:none}
 .dv-star span{font-size:13px;color:var(--muted);margin-top:4px}
 .dv-map-wrap{position:relative;overflow-x:auto;padding:14px 6px 8px;border-radius:18px;
   background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.7),transparent 40%),repeating-linear-gradient(45deg,#f6efe2 0 14px,#f3eadb 14px 28px);border:1px dashed #e2d4bd}
-.dv-road{position:absolute;left:6px;top:14px;width:max(calc(100% - 12px),828px);height:150px;pointer-events:none;overflow:visible}
+.dv-road{position:absolute;left:6px;top:14px;width:max(calc(100% - 12px),1180px);height:150px;pointer-events:none;overflow:visible}
 .dv-road .r-all{fill:none;stroke:#cdbb9f;stroke-width:5;stroke-dasharray:2 12;stroke-linecap:round}
 .dv-road .r-done{fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;opacity:.85}
-.dv-map{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));min-width:828px}
+.dv-map{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(118px,1fr));min-width:1180px}
 .stop{display:grid;justify-items:center;text-align:center;gap:2px;padding-top:4px}
 .stop:nth-child(even){padding-top:62px}
 .stop-badge{position:relative;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#fffdf8;box-shadow:0 0 0 3px #e2d4bd,0 8px 16px -10px rgba(0,0,0,.4)}

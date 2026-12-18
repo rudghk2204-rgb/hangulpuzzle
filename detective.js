@@ -5,13 +5,18 @@
   const starOf = r => (r.count || 5) * (STAR[r.level] || 1);
   const RANKS = [
     { name: "새내기 탐정", at: 0, img: "img/rank1.png", say: "탐정 학교에 들어왔어요" },
-    { name: "꼬마 탐정", at: 25, img: "img/rank2.png", say: "첫 돋보기를 받았어요" },
-    { name: "견습 탐정", at: 75, img: "img/rank3.png", say: "선배 탐정을 따라다녀요" },
-    { name: "수습 탐정", at: 150, img: "img/rank4.png", say: "혼자서도 사건을 맡아요" },
-    { name: "정식 탐정", at: 250, img: "img/rank5.png", say: "탐정 학교를 마쳤어요", cert: "탐정 학교 수료증" },
-    { name: "베테랑 탐정", at: 400, img: "img/rank6.png", say: "어려운 사건도 척척" },
-    { name: "명탐정", at: 600, img: "img/rank7.png", say: "모두가 아는 명탐정", cert: "명탐정 자격증" },
+    { name: "꼬마 탐정", at: 50, img: "img/rank2.png", say: "첫 돋보기를 받았어요" },
+    { name: "견습 탐정", at: 150, img: "img/rank3.png", say: "선배 탐정을 따라다녀요" },
+    { name: "수습 탐정", at: 350, img: "img/rank4.png", say: "혼자서도 사건을 맡아요" },
+    { name: "정식 탐정", at: 700, img: "img/rank5.png", say: "탐정 학교를 마쳤어요", cert: "탐정 학교 수료증" },
+    { name: "베테랑 탐정", at: 1200, img: "img/rank6.png", say: "어려운 사건도 척척" },
+    { name: "명탐정", at: 2000, img: "img/rank7.png", say: "모두가 아는 명탐정", cert: "명탐정 자격증" },
+    { name: "수석 탐정", at: 3000, img: "img/rank8.png", say: "탐정들을 이끌어요" },
+    { name: "탐정 대장", at: 4500, img: "img/rank9.png", say: "탐정 학교의 대장이 됐어요" },
+    { name: "전설의 탐정", at: 6500, img: "img/rank10.png", say: "이야기 속 전설이 됐어요", cert: "전설의 탐정 인증서" },
   ];
+  // 전설의 탐정 다음은 별 2000개마다 한 단계씩 끝없이 (전설 2단계, 3단계 …)
+  const LEGEND_STEP = 2000;
   const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   function longestRun(days) {
     const ts = [...days].map(k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d).getTime(); }).sort((a, b) => a - b);
@@ -27,7 +32,7 @@
     { id: "five", name: "부지런 탐정", how: "하루에 퍼즐 5장을 풀면", img: "img/b-five.png", ok: s => s.maxDay >= 5 },
     { id: "hard", name: "어려움 정복", how: "어려움 단계를 3장 풀면", img: "img/b-hard.png", ok: s => s.hard >= 3 },
     { id: "topics", name: "다섯 주제 탐험", how: "다섯 주제를 한 번씩 다 풀면", img: "img/b-topics.png", ok: s => s.topics >= 5 },
-    { id: "stars", name: "별 500개", how: "별을 500개 모으면", img: "img/b-stars.png", ok: s => s.stars >= 500 },
+    { id: "stars", name: "별 1000개", how: "별을 1000개 모으면", img: "img/b-stars.png", ok: s => s.stars >= 1000 },
   ];
   function compute(list) {
     const perDay = {};
@@ -46,6 +51,13 @@
     };
     let ri = 0; RANKS.forEach((r, i) => { if (s.stars >= r.at) ri = i; });
     s.rankIdx = ri; s.rank = RANKS[ri]; s.next = RANKS[ri + 1] || null;
+    const last = RANKS[RANKS.length - 1];
+    s.legend = ri === RANKS.length - 1 ? Math.floor((s.stars - last.at) / LEGEND_STEP) + 1 : 0;   // 1 = 막 전설이 됨
+    if (s.legend) {
+      const base = last.at + (s.legend - 1) * LEGEND_STEP;
+      s.rank = { ...last, name: s.legend > 1 ? `${last.name} ${s.legend}단계` : last.name, at: base };
+      s.next = { name: `${last.name} ${s.legend + 1}단계`, at: base + LEGEND_STEP, img: "img/trophy.png" };
+    }
     s.badges = BADGES.filter(b => b.ok(s)).map(b => b.id);
     s.certs = RANKS.filter((r, i) => r.cert && i <= ri);
     return s;
@@ -75,7 +87,7 @@
       const done = i <= s.rankIdx, here = i === s.rankIdx;
       return `<li class="stop${done ? " done" : ""}${here ? " here" : ""}${r.cert ? " has-cert" : ""}" style="--i:${i}">
         <span class="stop-badge"><img src="${r.img}" alt="" draggable="false">${here ? `<i class="stop-me" aria-label="지금 여기"><img src="img/brand.png" alt="" draggable="false"></i>` : ""}</span>
-        <b>${esc(r.name)}</b><small>별 ${r.at}개</small>
+        <b>${esc(r.name)}</b><small>별 ${r.at}개${i === RANKS.length - 1 ? " · 그다음은 2000개마다 한 단계씩" : ""}</small>
         ${r.cert ? (done ? `<button type="button" class="stop-cert" data-cert="${i}">📜 ${esc(r.cert)} 받기</button>` : `<em class="stop-cert lock">📜 ${esc(r.cert)}</em>`) : ""}
       </li>`;
     }).join("");
@@ -104,7 +116,7 @@
 
   /* ---------- 계급이 오르거나 뱃지를 받았을 때 ---------- */
   function celebrate(before, after) {
-    const up = after.rankIdx > before.rankIdx;
+    const up = after.rankIdx > before.rankIdx || after.legend > before.legend;
     const newB = BADGES.filter(b => after.badges.includes(b.id) && !before.badges.includes(b.id));
     if (!up && !newB.length) return false;
     let pop = $("lvPop");
@@ -117,12 +129,13 @@
         if (e.target === pop || e.target.closest(".lv-ok")) pop.classList.remove("on");
       });
     }
-    const r = after.rank, ci = RANKS.indexOf(r);
+    const r = after.rank, ci = after.rankIdx;
+    const showCert = r.cert && (after.rankIdx > before.rankIdx);
     pop.innerHTML = `<div class="lv-card" role="dialog" aria-modal="true">
       ${up ? `<p class="lv-kick">계급이 올랐어요!</p>
         <div class="lv-badge"><img src="${r.img}" alt="" draggable="false"></div>
         <h3>${esc(r.name)}</h3><p class="lv-say">${esc(r.say)}</p>
-        ${r.cert ? `<button type="button" class="lv-cert" data-cert="${ci}">📜 ${esc(r.cert)} 받기</button>` : ""}`
+        ${showCert ? `<button type="button" class="lv-cert" data-cert="${ci}">📜 ${esc(r.cert)} 받기</button>` : ""}`
       : `<p class="lv-kick">새 뱃지를 받았어요!</p>`}
       ${newB.length ? `<ul class="lv-new">${newB.map(b => `<li><img src="${b.img}" alt="" draggable="false"><b>${esc(b.name)}</b></li>`).join("")}</ul>` : ""}
       <button type="button" class="lv-ok">좋아요</button>
@@ -153,18 +166,19 @@
     }
     const name = localStorage.getItem("hp-name") || "";
     const d = new Date(), date = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
-    const kind = r.cert.endsWith("자격증") ? "자격증" : "수료증";
+    const kind = r.cert.split(" ").pop();
+    const ul = ((kind.charCodeAt(kind.length - 1) - 0xac00) % 28) ? "을" : "를";
     ov.innerHTML = `<div class="cert-tools">
         <label>이름 <input id="certName" type="text" maxlength="12" placeholder="이름을 적어 주세요" value="${esc(name)}"></label>
         <button type="button" class="cert-print">🖨️ 인쇄하기</button>
         <button type="button" class="cert-x" aria-label="닫기">✕</button>
       </div>
-      <article class="cert ${kind === "자격증" ? "gold" : ""}">
+      <article class="cert ${kind !== "수료증" ? "gold" : ""}">
         <div class="cert-in">
           <p class="cert-no">제 ${String(s.total).padStart(3, "0")}호</p>
           <h2>${esc(r.cert)}</h2>
           <p class="cert-name"><span class="cert-name-out">${esc(name) || " "}</span></p>
-          <p class="cert-body">위 탐정은 숨은 낱말 <b>${s.words}개</b>를 찾아내고<br>별 <b>${s.stars}개</b>를 모아 <b>${esc(r.name)}</b>이 되었기에<br>이 ${kind}을 드립니다.</p>
+          <p class="cert-body">위 탐정은 숨은 낱말 <b>${s.words}개</b>를 찾아내고<br>별 <b>${s.stars}개</b>를 모아 <b>${esc(r.name)}</b>이 되었기에<br>이 ${kind}${ul} 드립니다.</p>
           <p class="cert-date">${date}</p>
           <p class="cert-sign">한글 탐정 학교장</p>
           <img class="cert-seal" src="img/seal.png" alt="" draggable="false">
