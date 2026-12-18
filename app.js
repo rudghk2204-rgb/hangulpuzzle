@@ -269,7 +269,7 @@
     const grid = sheet.querySelector(".grid"), svg = sheet.querySelector(".marks");
     const found = new Set();
     const S = window.HPSound;
-    let start = null, temp = null, lastLen = 0, startedAt = 0, peeked = false;
+    let start = null, temp = null, lastLen = 0, startedAt = 0, peeked = false, hintIdx = -1;
     const cellAt = (e) => {
       const t = document.elementFromPoint(e.clientX, e.clientY);
       return t && t.classList && t.classList.contains("cell") && grid.contains(t) ? { x: +t.dataset.x, y: +t.dataset.y } : null;
@@ -322,6 +322,20 @@
     grid.addEventListener("pointerup", end);
     grid.addEventListener("pointercancel", end);
     return {
+      // 힌트: 아직 못 찾은 낱말 하나의 첫 글자를 잠깐 반짝임
+      hint() {
+        const left = p.words.filter(w => !found.has(w.word));
+        if (!left.length) return;
+        hintIdx = (hintIdx + 1) % left.length;
+        const w = left[hintIdx];
+        const c = grid.querySelector(`.cell[data-x="${w.x}"][data-y="${w.y}"]`);
+        grid.querySelectorAll(".cell.hint").forEach(x => x.classList.remove("hint"));
+        void c.offsetWidth; c.classList.add("hint");
+        const li = sheet.querySelector(`.word[data-word="${w.word}"]`);
+        li && (li.classList.remove("hinted"), void li.offsetWidth, li.classList.add("hinted"));
+        S && (S.unlock(), S.hint());
+        setTimeout(() => { c.classList.remove("hint"); li && li.classList.remove("hinted"); }, 2600);
+      },
       reveal(on) {
         if (on) peeked = true;
         svg.querySelectorAll(".mark.peek").forEach(m => m.remove());
@@ -526,7 +540,13 @@
     document.getElementById("countMinus").disabled = state.count <= L.min;
     document.getElementById("countPlus").disabled = state.count >= L.max;
     document.getElementById("countRange").textContent = `${L.min}~${L.max}개`;
-    document.getElementById("reveal").setAttribute("aria-pressed", "false");
+    // 새 퍼즐 효과: 글자 칸이 물결처럼 뒤집히며 나타남
+    if (state.deal) {
+      state.deal = false;
+      sheet.querySelectorAll(".grid .cell").forEach(c => c.style.setProperty("--d", ((+c.dataset.x + +c.dataset.y) * 28) + "ms"));
+      sheet.classList.add("deal");
+      window.HPSound && (window.HPSound.unlock(), window.HPSound.shuffle());
+    }
     document.querySelectorAll("[data-topic-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.topicBtn === state.topic));
     document.querySelectorAll("[data-level-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.levelBtn === state.level));
     document.body.dataset.topic = state.topic;
@@ -535,22 +555,29 @@
     history.replaceState(null, "", u);
   }
 
-  document.querySelectorAll("[data-topic-btn]").forEach(b => b.addEventListener("click", () => { state.topic = b.dataset.topicBtn; state.seed = 0; build(); }));
-  document.querySelectorAll("[data-level-btn]").forEach(b => b.addEventListener("click", () => { state.level = b.dataset.levelBtn; state.count = 0; state.seed = 0; build(); }));
-  document.getElementById("countMinus").addEventListener("click", () => { state.count--; state.seed = 0; build(); });
-  document.getElementById("countPlus").addEventListener("click", () => { state.count++; state.seed = 0; build(); });
+  document.querySelectorAll("[data-topic-btn]").forEach(b => b.addEventListener("click", () => { state.topic = b.dataset.topicBtn; state.seed = 0; state.deal = true; build(); }));
+  document.querySelectorAll("[data-level-btn]").forEach(b => b.addEventListener("click", () => { state.level = b.dataset.levelBtn; state.count = 0; state.seed = 0; state.deal = true; build(); }));
+  document.getElementById("countMinus").addEventListener("click", () => { state.count--; state.seed = 0; state.deal = true; build(); });
+  document.getElementById("countPlus").addEventListener("click", () => { state.count++; state.seed = 0; state.deal = true; build(); });
   // 소리 켜기·끄기
   const muteBtn = document.getElementById("mute");
   const paintMute = () => { const m = window.HPSound && window.HPSound.muted;
     muteBtn.setAttribute("aria-pressed", m ? "true" : "false"); muteBtn.textContent = m ? "🔇 소리 꺼짐" : "🔊 소리 켜짐"; };
   muteBtn.addEventListener("click", () => { const S = window.HPSound; S.unlock(); S.setMuted(!S.muted); paintMute(); if (!S.muted) S.ok(); });
   paintMute();
-  document.getElementById("new").addEventListener("click", () => { state.seed = 0; build(); });
+  document.getElementById("new").addEventListener("click", () => { state.seed = 0; state.deal = true; build(); });
   document.getElementById("print").addEventListener("click", () => window.print());
-  document.getElementById("reveal").addEventListener("click", (e) => {
-    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
-    e.currentTarget.setAttribute("aria-pressed", on); game.reveal(on);
+  document.getElementById("hint").addEventListener("click", () => game.hint());
+  // 따라다니는 「새 퍼즐」 버튼: 퍼즐이 화면에 보일 때만 나타남
+  const fab = document.getElementById("fabNew");
+  fab.addEventListener("click", () => {
+    state.seed = 0; state.deal = true; build();
+    const sh = stage.querySelector(".sheet"); const r = sh.getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight * 0.5) sh.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(es => es.forEach(e => fab.classList.toggle("on", e.isIntersecting)), { threshold: 0.15 }).observe(stage);
+  } else fab.classList.add("on");
   const ansToggle = document.getElementById("withAnswer");
   ansToggle.addEventListener("change", () => { state.withAnswer = ansToggle.checked;
     document.querySelector(".print-answer").classList.toggle("no-print", !state.withAnswer); });

@@ -8,7 +8,7 @@
   <meta property="og:title" content="낱말 탐정 — 누를 때마다 새 퍼즐" />
   <meta property="og:description" content="5가지 주제 × 3단계, A4로 바로 인쇄하는 한글 낱말 찾기 「낱말 탐정」" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=12181956" />
 </head>
 <body>
   <div class="app">
@@ -102,7 +102,7 @@
       </div>
       <div class="actions">
         <button type="button" id="new" class="btn btn-main">새 퍼즐 만들기</button>
-        <button type="button" id="reveal" class="btn" aria-pressed="false">정답 보기</button>
+        <button type="button" id="hint" class="btn">💡 힌트</button>
         <button type="button" id="print" class="btn">인쇄하기</button>
         <button type="button" id="mute" class="btn btn-ghost" aria-pressed="false">🔊 소리 켜짐</button>
         <label class="check"><input type="checkbox" id="withAnswer" /> 정답지도 같이 인쇄</label>
@@ -169,11 +169,12 @@
       <p>프린터에서 <b>용지 A4</b>, <b>배율 100%</b>로 인쇄하면 딱 맞아요.</p>
     </footer>
   </div>
+  <button type="button" id="fabNew" class="fab" aria-label="새 퍼즐 만들기"><span class="fab-ic">🔄</span>새 퍼즐</button>
   <div id="win" class="win" hidden><span>🎉</span>다 찾았어요!</div>
 
-  <script src="words.js"></script>
-  <script src="extras.js"></script>
-  <script src="app.js"></script>
-  <script src="hero.js"></script>
+  <script src="words.js?v=12181956"></script>
+  <script src="extras.js?v=12181956"></script>
+  <script src="app.js?v=12181956"></script>
+  <script src="hero.js?v=12181956"></script>
 </body>
 </html>

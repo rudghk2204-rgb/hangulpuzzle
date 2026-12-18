@@ -266,11 +266,37 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
   .record{padding:18px 14px}
 }
 
+
+/* 새 퍼즐 효과 */
+.sheet.deal .grid .cell{animation:dealIn .5s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:var(--d,0ms)}
+@keyframes dealIn{0%{transform:rotateY(90deg) scale(.6);opacity:0;background:#ffe3d6}60%{background:#ffe3d6}100%{transform:none;opacity:1}}
+.sheet.deal .words .word{animation:wordIn .4s ease both}
+.sheet.deal .words .word:nth-child(2){animation-delay:.05s}.sheet.deal .words .word:nth-child(3){animation-delay:.1s}
+.sheet.deal .words .word:nth-child(4){animation-delay:.15s}.sheet.deal .words .word:nth-child(5){animation-delay:.2s}
+.sheet.deal .words .word:nth-child(n+6){animation-delay:.25s}
+@keyframes wordIn{from{opacity:0;transform:translateX(10px)}}
+/* 힌트 */
+.cell.hint{animation:hintPulse .65s ease-in-out 4;z-index:2;position:relative}
+@keyframes hintPulse{0%,100%{background:transparent;box-shadow:none}50%{background:#ffd86b;box-shadow:0 0 0 4px #ffb703 inset}}
+.word.hinted{color:var(--accent)}
+/* 따라다니는 새 퍼즐 버튼 */
+.fab{position:fixed;right:24px;bottom:24px;z-index:7;display:flex;align-items:center;gap:8px;padding:16px 26px;border-radius:999px;
+  background:var(--accent);color:#fff;font-family:var(--title-font);font-size:20px;box-shadow:0 10px 24px -8px rgba(228,87,46,.7),0 2px 0 #b8431f;
+  opacity:0;transform:translateY(20px) scale(.9);pointer-events:none;transition:opacity .25s,transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.fab.on{opacity:1;transform:none;pointer-events:auto}
+.fab:active{transform:scale(.94)}
+.fab-ic{display:inline-block;font-size:22px}
+.fab:hover .fab-ic{animation:spin .6s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:560px){.fab{left:50%;right:auto;bottom:16px;transform:translate(-50%,20px) scale(.9);padding:14px 30px}
+  .fab.on{transform:translateX(-50%)}.fab:active{transform:translateX(-50%) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.sheet.deal .grid .cell,.sheet.deal .words .word{animation:none}}
+
 /* ================= 인쇄 (A4) ================= */
 @page{size:A4;margin:0}
 @media print{
   html,body{background:#fff!important}
-  .top,.panel,.tip,.bottom,.win,.downloads,.hero,.numbers,.steps,.make-h,.record,.confetti{display:none!important}
+  .top,.panel,.tip,.bottom,.win,.downloads,.hero,.numbers,.steps,.make-h,.record,.confetti,.fab{display:none!important}
   .mini{--gw:80mm}
   .app{width:auto;padding:0;margin:0}
   .stage,.book{display:block}
@@ -361,5 +387,5 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .mini-h{margin:0 0 6px;font-weight:700;font-size:15px}
 .mini .cell{cursor:default}
 /* 묶음 인쇄 화면 (PDF 만들기용) */
-.book-mode .top,.book-mode .panel,.book-mode .tip,.book-mode .bottom,.book-mode .stage,.book-mode .downloads,.book-mode .hero,.book-mode .numbers,.book-mode .steps,.book-mode .make-h,.book-mode .record{display:none}
+.book-mode .top,.book-mode .panel,.book-mode .tip,.book-mode .bottom,.book-mode .stage,.book-mode .downloads,.book-mode .hero,.book-mode .numbers,.book-mode .steps,.book-mode .make-h,.book-mode .record,.book-mode .fab{display:none}
 .book-mode .book{display:grid;gap:24px;justify-items:center}

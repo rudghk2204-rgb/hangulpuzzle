@@ -26,6 +26,12 @@
     tick(step = 0) { this.tone(620 + step * 55, 0, 0.06, { type: "triangle", vol: 0.12 }); },
     ok() { this.tone(880, 0, 0.16, { vol: 0.2 }); this.tone(1318, 0.09, 0.28, { vol: 0.18 }); },
     miss() { this.tone(300, 0, 0.18, { type: "sine", vol: 0.12, slide: 0.7 }); },
+    // 새 퍼즐: 카드 섞는 듯한 짧은 소리 + 뾰로롱
+    shuffle() {
+      for (let i = 0; i < 6; i++) this.tone(380 + i * 70, i * 0.035, 0.05, { type: "triangle", vol: 0.08 });
+      [784, 988, 1318].forEach((f, i) => this.tone(f, 0.24 + i * 0.07, 0.22, { vol: 0.13 }));
+    },
+    hint() { this.tone(1046, 0, 0.12, { vol: 0.12 }); this.tone(1318, 0.1, 0.2, { vol: 0.1 }); },
     win() {
       [523, 659, 784, 1046].forEach((f, i) => this.tone(f, i * 0.11, 0.3, { type: "triangle", vol: 0.18 }));
       this.tone(1568, 0.5, 0.5, { vol: 0.12 });
