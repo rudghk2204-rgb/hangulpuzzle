@@ -531,6 +531,7 @@
       list.append(li);
     });
     document.getElementById("hMore").textContent = a.length > 8 ? `최근 8개만 보여요 (모두 ${a.length}개)` : "";
+    if (window.HPDetective) window.HPDetective.render(a);
   }
   function confetti() {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -549,7 +550,7 @@
     setTimeout(() => box.remove(), 2600);
   }
   document.getElementById("hClear").addEventListener("click", () => {
-    if (confirm("이 기기에 쌓인 푼 기록과 스티커를 모두 지울까요? 되돌릴 수 없어요.")) { window.HPHistory.clear(); renderHistory(); }
+    if (confirm("이 기기에 쌓인 푼 기록·별·계급·뱃지·스티커를 모두 지울까요? 되돌릴 수 없어요.")) { window.HPHistory.clear(); renderHistory(); }
   });
   renderHistory();
 
@@ -573,9 +574,12 @@
       const win = document.getElementById("win");
       const T = window.TOPICS[state.topic];
       if (!peeked && window.HPHistory) {
+        const D = window.HPDetective, before = D && D.compute(window.HPHistory.all());
         window.HPHistory.add({ t: Date.now(), topic: state.topic, level: state.level, count: p.words.length, secs });
         renderHistory(true);
-        win.innerHTML = `<span>${ico(T)}</span><div>다 찾았어요!<small>스티커 1개 받았어요 · ${fmtTime(secs)}</small></div>`;
+        const got = { easy: 1, normal: 2, hard: 3 }[state.level];
+        win.innerHTML = `<span>${ico(T)}</span><div>다 찾았어요!<small>별 ${got}개 · 스티커 1개 받았어요 · ${fmtTime(secs)}</small></div>`;
+        if (D) D.celebrate(before, D.compute(window.HPHistory.all()));
       } else {
         win.innerHTML = `<span>🎉</span><div>다 찾았어요!<small>정답을 본 퍼즐은 스티커가 없어요</small></div>`;
       }
