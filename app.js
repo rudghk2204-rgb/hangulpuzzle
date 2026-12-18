@@ -146,6 +146,7 @@
   }
 
   /* ---------- 그리기 ---------- */
+  const ico = T => `<img class="ico" src="${T.icon}" alt="" draggable="false">`;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const SVGNS = "http://www.w3.org/2000/svg";
 
@@ -157,7 +158,7 @@
 
     const head = el("header", "sheet-head");
     const titleBox = el("div", "sheet-title");
-    titleBox.append(el("span", "sheet-emoji", T.emoji));
+    { const se = el("span", "sheet-emoji"); se.innerHTML = ico(T); titleBox.append(se); }
     const tt = el("div", "sheet-tt");
     tt.append(el("p", "sheet-kicker", opts.answer ? "정답지" : "숨은 낱말을 찾아라"));
     tt.append(el("h2", "sheet-h", `${T.label} 한글 탐정`));
@@ -227,7 +228,7 @@
     const rows = Object.entries(LEVELS).map(([lk, L]) =>
       `<li><b>${L.label}</b><i>${"★".repeat(L.stars)}${"☆".repeat(3 - L.stars)}</i><span>${L.size}×${L.size} · 낱말 ${L.count}개 · ${n}장${pg ? ` · <a href="#p-${pg[lk]}">${pg[lk]}~${pg[lk] + n - 1}쪽</a>` : ""}</span></li>`).join("")
       + (pg ? `<li class="cover-ans"><b>정답지</b><i></i><span><a href="#p-${pg.ans}">${pg.ans}~${pg.ans + pg.ansN - 1}쪽</a></span></li>` : "");
-    c.innerHTML = `<div class="cover-emoji">${T.emoji}</div>
+    c.innerHTML = `<div class="cover-emoji">${ico(T)}</div>
       <p class="cover-kicker">숨은 낱말을 찾아라</p>
       <h1 class="cover-h">${T.label} 한글 탐정</h1>
       <p class="cover-info">퍼즐 ${n * 3}장 · 쉬운 것부터 차례로 · 맨 뒤 정답지</p>
@@ -242,7 +243,7 @@
   function renderAnswerPage(ps, topicKey) {
     const T = window.TOPICS[topicKey];
     const page = el("article", "sheet answer-page is-answer");
-    page.append(el("h2", "answer-page-h", `${T.emoji} ${T.label} 한글 탐정 · 정답`));
+    { const ah = el("h2", "answer-page-h"); ah.innerHTML = `${ico(T)} ${T.label} 한글 탐정 · 정답`; page.append(ah); }
     const box = el("div", "answer-grid");
     ps.forEach(p => {
       const card = el("div", "mini");
@@ -381,10 +382,10 @@
   // 전체 모음 표지
   function renderBookCover(n) {
     const c = el("article", "sheet cover book-cover");
-    const ems = Object.values(window.TOPICS).map(t => `<span>${t.emoji}</span>`).join("");
+    const ems = Object.values(window.TOPICS).map(t => `<span>${ico(t)}</span>`).join("");
     c.innerHTML = `<div class="bc-emojis">${ems}</div>
       <p class="cover-kicker">숨은 낱말을 찾아라 · 모음집</p>
-      <h1 class="cover-h">🔍 한글 탐정</h1>
+      <h1 class="cover-h"><img class="ico" src="img/brand.png" alt="" draggable="false"> 한글 탐정</h1>
       <p class="bc-sub">5가지 주제 × 3단계 · 퍼즐 ${n * 15}장 · 정답지 포함</p>
       <div class="bc-grid">
         <div><b>5가지 주제</b><span>동물 · 탈것 · 음식 · 사물 · 나라</span></div>
@@ -403,7 +404,7 @@
     const rows = info.map(t => {
       const T = window.TOPICS[t.tk];
       const cell = (pg, len) => `<td><a href="#p-${pg}">${pg}~${pg + len - 1}</a></td>`;
-      return `<tr><th><a href="#p-${t.cover}"><span>${T.emoji}</span>${T.label}</a></th><td><a href="#p-${t.cover}">${t.cover}</a></td>${cell(t.pg.easy, n)}${cell(t.pg.normal, n)}${cell(t.pg.hard, n)}${cell(t.pg.ans, t.pg.ansN)}</tr>`;
+      return `<tr><th><a href="#p-${t.cover}"><span>${ico(T)}</span>${T.label}</a></th><td><a href="#p-${t.cover}">${t.cover}</a></td>${cell(t.pg.easy, n)}${cell(t.pg.normal, n)}${cell(t.pg.hard, n)}${cell(t.pg.ans, t.pg.ansN)}</tr>`;
     }).join("");
     c.innerHTML = `<p class="cover-kicker">목차</p>
       <h1 class="toc-h">어디부터 풀어 볼까요?</h1>
@@ -470,7 +471,7 @@
     board.innerHTML = "";
     const show = a.slice(-40);
     show.forEach((r, i) => {
-      const s = el("span", "sticker" + (fresh && i === show.length - 1 ? " new" : ""), window.TOPICS[r.topic] ? window.TOPICS[r.topic].emoji : "⭐");
+      const s = el("span", "sticker" + (fresh && i === show.length - 1 ? " new" : "")); s.innerHTML = window.TOPICS[r.topic] ? ico(window.TOPICS[r.topic]) : "⭐";
       s.dataset.level = r.level;
       s.title = `${fmtDate(r.t)} · ${window.TOPICS[r.topic].label} · ${LEVELS[r.level].label}`;
       board.append(s);
@@ -481,7 +482,7 @@
     a.slice(-8).reverse().forEach(r => {
       const T = window.TOPICS[r.topic], L = LEVELS[r.level];
       const li = el("li");
-      li.innerHTML = `<span>${T.emoji}</span><b>${T.label} · ${L.label}</b><small>낱말 ${r.count}개 · ${fmtTime(r.secs)}</small><time>${fmtDate(r.t)}</time>`;
+      li.innerHTML = `<span>${ico(T)}</span><b>${T.label} · ${L.label}</b><small>낱말 ${r.count}개 · ${fmtTime(r.secs)}</small><time>${fmtDate(r.t)}</time>`;
       list.append(li);
     });
     document.getElementById("hMore").textContent = a.length > 8 ? `최근 8개만 보여요 (모두 ${a.length}개)` : "";
@@ -529,7 +530,7 @@
       if (!peeked && window.HPHistory) {
         window.HPHistory.add({ t: Date.now(), topic: state.topic, level: state.level, count: p.words.length, secs });
         renderHistory(true);
-        win.innerHTML = `<span>${T.emoji}</span><div>다 찾았어요!<small>스티커 1개 받았어요 · ${fmtTime(secs)}</small></div>`;
+        win.innerHTML = `<span>${ico(T)}</span><div>다 찾았어요!<small>스티커 1개 받았어요 · ${fmtTime(secs)}</small></div>`;
       } else {
         win.innerHTML = `<span>🎉</span><div>다 찾았어요!<small>정답을 본 퍼즐은 스티커가 없어요</small></div>`;
       }

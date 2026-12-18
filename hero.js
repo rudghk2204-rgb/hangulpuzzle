@@ -19,7 +19,7 @@
     const p = makePuzzle(topic, "easy", 1000 + Math.floor(Math.random() * 1e6));
     count++;
     document.getElementById("demoCount").textContent = count;
-    document.getElementById("demoEmoji").textContent = window.TOPICS[topic].emoji;
+    document.getElementById("demoEmoji").innerHTML = `<img class="ico" src="${window.TOPICS[topic].icon}" alt="" draggable="false">`;
     document.getElementById("demoTitle").textContent = `${window.TOPICS[topic].label} 한글 탐정`;
     svg.innerHTML = "";
     cells.forEach((c, i) => {

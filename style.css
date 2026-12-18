@@ -19,7 +19,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 /* 머리 */
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .brand{display:flex;align-items:center;gap:14px}
-.brand-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--accent);
+.ico{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.28em;display:inline-block;user-select:none;-webkit-user-drag:none}
+.brand-mark img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+.sticker .ico{width:72%;height:72%;vertical-align:middle}
+.cover-emoji .ico,.bc-emojis .ico,.sheet-emoji .ico{vertical-align:top;width:1.15em;height:1.15em}
+.brand-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:#fff;box-shadow:0 0 0 2px var(--accent),0 6px 14px -6px rgba(43,45,66,.35);
   color:var(--accent-ink);font-family:var(--title-font);font-size:30px;line-height:1;transform:rotate(-4deg)}
 .brand h1{margin:0;font-family:var(--title-font);font-weight:700;font-size:clamp(26px,5vw,34px);letter-spacing:-.01em;line-height:1.15}
 .brand p{margin:2px 0 0;color:var(--muted);font-size:15px}
