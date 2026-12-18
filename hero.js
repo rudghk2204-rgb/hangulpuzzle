@@ -20,7 +20,7 @@
     count++;
     document.getElementById("demoCount").textContent = count;
     document.getElementById("demoEmoji").textContent = window.TOPICS[topic].emoji;
-    document.getElementById("demoTitle").textContent = `${window.TOPICS[topic].label} 낱말 탐정`;
+    document.getElementById("demoTitle").textContent = `${window.TOPICS[topic].label} 한글 탐정`;
     svg.innerHTML = "";
     cells.forEach((c, i) => {
       const ch = p.board[Math.floor(i / 6)][i % 6];

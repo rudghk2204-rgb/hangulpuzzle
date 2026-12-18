@@ -1,4 +1,4 @@
-/* 낱말 탐정 (한글 낱말 찾기) — 퍼즐 만들기 · 화면에서 풀기 · A4 인쇄 */
+/* 한글 탐정 (한글 낱말 찾기) — 퍼즐 만들기 · 화면에서 풀기 · A4 인쇄 */
 (() => {
   const LEVELS = {
     easy:   { label: "쉬움",   stars: 1, size: 6,  count: 5,  min: 3, max: 7,  minLen: 2, maxLen: 3,
@@ -160,7 +160,7 @@
     titleBox.append(el("span", "sheet-emoji", T.emoji));
     const tt = el("div", "sheet-tt");
     tt.append(el("p", "sheet-kicker", opts.answer ? "정답지" : "숨은 낱말을 찾아라"));
-    tt.append(el("h2", "sheet-h", `${T.label} 낱말 탐정`));
+    tt.append(el("h2", "sheet-h", `${T.label} 한글 탐정`));
     titleBox.append(tt);
     head.append(titleBox);
     const meta = el("div", "sheet-meta");
@@ -203,7 +203,7 @@
     sheet.append(body);
 
     const foot = el("footer", "sheet-foot");
-    foot.innerHTML = `<span>${p.label || "퍼즐 번호 " + p.seed}</span><span>낱말 탐정</span>`;
+    foot.innerHTML = `<span>${p.label || "퍼즐 번호 " + p.seed}</span><span>한글 탐정</span>`;
     sheet.append(foot);
 
     if (opts.answer) p.words.forEach((w, i) => drawMark(svg, w, HUES[i % HUES.length]));
@@ -229,11 +229,12 @@
       + (pg ? `<li class="cover-ans"><b>정답지</b><i></i><span><a href="#p-${pg.ans}">${pg.ans}~${pg.ans + pg.ansN - 1}쪽</a></span></li>` : "");
     c.innerHTML = `<div class="cover-emoji">${T.emoji}</div>
       <p class="cover-kicker">숨은 낱말을 찾아라</p>
-      <h1 class="cover-h">${T.label} 낱말 탐정</h1>
+      <h1 class="cover-h">${T.label} 한글 탐정</h1>
       <p class="cover-info">퍼즐 ${n * 3}장 · 쉬운 것부터 차례로 · 맨 뒤 정답지</p>
       <ul class="cover-levels">${rows}</ul>
       <div class="cover-how"><b>이렇게 풀어요</b><br>1. 「찾을 낱말」을 소리 내어 읽어요<br>2. 글자판에서 낱말을 찾아 동그라미 쳐요<br>3. 찾은 낱말은 네모 칸에 ✓ 표시해요</div>
-      <footer class="sheet-foot" style="width:100%"><span>${T.label} 낱말 탐정</span><span>낱말 탐정</span></footer>`;
+      <p class="cover-copy">© 2026 한글 탐정 · @moool.229 · 집과 교실에서 자유롭게 인쇄해 쓰세요. 다시 팔거나 다른 곳에 올리는 건 안 돼요.</p>
+      <footer class="sheet-foot" style="width:100%"><span>${T.label} 한글 탐정</span><span>한글 탐정</span></footer>`;
     return c;
   }
 
@@ -241,7 +242,7 @@
   function renderAnswerPage(ps, topicKey) {
     const T = window.TOPICS[topicKey];
     const page = el("article", "sheet answer-page is-answer");
-    page.append(el("h2", "answer-page-h", `${T.emoji} ${T.label} 낱말 탐정 · 정답`));
+    page.append(el("h2", "answer-page-h", `${T.emoji} ${T.label} 한글 탐정 · 정답`));
     const box = el("div", "answer-grid");
     ps.forEach(p => {
       const card = el("div", "mini");
@@ -259,7 +260,7 @@
     });
     page.append(box);
     const foot = el("footer", "sheet-foot");
-    foot.innerHTML = `<span>정답</span><span>낱말 탐정</span>`;
+    foot.innerHTML = `<span>정답</span><span>한글 탐정</span>`;
     page.append(foot);
     return page;
   }
@@ -383,7 +384,7 @@
     const ems = Object.values(window.TOPICS).map(t => `<span>${t.emoji}</span>`).join("");
     c.innerHTML = `<div class="bc-emojis">${ems}</div>
       <p class="cover-kicker">숨은 낱말을 찾아라 · 모음집</p>
-      <h1 class="cover-h">🔍 낱말 탐정</h1>
+      <h1 class="cover-h">🔍 한글 탐정</h1>
       <p class="bc-sub">5가지 주제 × 3단계 · 퍼즐 ${n * 15}장 · 정답지 포함</p>
       <div class="bc-grid">
         <div><b>5가지 주제</b><span>동물 · 탈것 · 음식 · 사물 · 나라</span></div>
@@ -392,7 +393,8 @@
         <div><b>정답지</b><span>주제마다 맨 뒤에 4장씩 모아서</span></div>
       </div>
       <div class="cover-how"><b>이렇게 쓰세요</b><br>1. 다음 쪽 목차에서 아이가 좋아하는 주제를 골라요<br>2. 쉬움부터 시작해서 잘 풀면 다음 단계로 올라가요<br>3. 필요한 쪽만 골라 인쇄해도 돼요</div>
-      <footer class="sheet-foot" style="width:100%"><span>낱말 탐정</span><span></span></footer>`;
+      <p class="cover-copy">© 2026 한글 탐정 · @moool.229 · 집과 교실에서 자유롭게 인쇄해 쓰세요. 다시 팔거나 다른 곳에 올리는 건 안 돼요.</p>
+      <footer class="sheet-foot" style="width:100%"><span>한글 탐정</span><span></span></footer>`;
     return c;
   }
   // 목차
@@ -408,7 +410,7 @@
       <p class="toc-sub">숫자는 쪽 번호예요. 쪽 번호는 각 장 맨 아래 가운데에 있어요.</p>
       <table class="toc-t"><thead><tr><th>주제</th><th>표지</th><th>쉬움 ★</th><th>보통 ★★</th><th>어려움 ★★★</th><th>정답지</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="toc-levels">${Object.values(LEVELS).map(L => `<div><b>${L.label}</b><span>${L.size}×${L.size} 글자판 · 낱말 ${L.count}개</span><small>${L.note}</small></div>`).join("")}</div>
-      <footer class="sheet-foot" style="width:100%"><span>낱말 탐정</span><span></span></footer>`;
+      <footer class="sheet-foot" style="width:100%"><span>한글 탐정</span><span></span></footer>`;
     return c;
   }
 

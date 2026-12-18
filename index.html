@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>낱말 탐정 — 누를 때마다 새 퍼즐</title>
-  <meta name="description" content="동물·탈것·음식·사물·나라 5가지 주제, 쉬움·보통·어려움 3단계. 누를 때마다 새로 만들어지는 한글 낱말 찾기 퍼즐 「낱말 탐정」. A4로 바로 인쇄해요." />
-  <meta property="og:title" content="낱말 탐정 — 누를 때마다 새 퍼즐" />
-  <meta property="og:description" content="5가지 주제 × 3단계, A4로 바로 인쇄하는 한글 낱말 찾기 「낱말 탐정」" />
+  <title>한글 탐정 — 누를 때마다 새 퍼즐</title>
+  <meta name="description" content="동물·탈것·음식·사물·나라 5가지 주제, 쉬움·보통·어려움 3단계. 누를 때마다 새로 만들어지는 한글 낱말 찾기 퍼즐 「한글 탐정」. A4로 바로 인쇄해요." />
+  <meta property="og:title" content="한글 탐정 — 누를 때마다 새 퍼즐" />
+  <meta property="og:description" content="5가지 주제 × 3단계, A4로 바로 인쇄하는 한글 낱말 찾기 「한글 탐정」" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="style.css?v=12182004" />
+  <link rel="stylesheet" href="style.css?v=12182023" />
 </head>
 <body>
   <div class="app">
@@ -16,7 +16,7 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">🔍</span>
         <div>
-          <h1>낱말 탐정</h1>
+          <h1>한글 탐정</h1>
           <p>5가지 주제 · 3단계 · A4 인쇄 · 무료 PDF</p>
         </div>
       </div>
@@ -34,7 +34,7 @@
       </div>
       <div class="hero-demo" aria-hidden="true">
         <div class="demo-card">
-          <div class="demo-head"><span id="demoEmoji">🐯</span><b id="demoTitle">동물 낱말 탐정</b><i id="demoLevel">쉬움</i></div>
+          <div class="demo-head"><span id="demoEmoji">🐯</span><b id="demoTitle">동물 한글 탐정</b><i id="demoLevel">쉬움</i></div>
           <div class="demo-board">
             <svg class="demo-marks" viewBox="0 0 6 6"></svg>
             <div class="demo-grid" id="demoGrid"></div>
@@ -114,6 +114,15 @@
     <main id="stage" class="stage"></main>
     <div id="book" class="book"></div>
 
+    <aside id="shop" class="shop" aria-labelledby="shop-h" hidden>
+      <div class="shop-head">
+        <h2 id="shop-h" class="shop-h">더 재미있게 놀아 보기</h2>
+        <span class="shop-ad">광고</span>
+      </div>
+      <div class="shop-list"></div>
+      <p class="shop-note">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </aside>
+
     <section id="record" class="record" aria-labelledby="rec-h">
       <div class="rec-head">
         <div>
@@ -138,46 +147,48 @@
         <p>주제마다 퍼즐 30장이 쉬운 것부터 차례로 들어 있어요. 받아서 필요한 만큼 인쇄해 쓰세요.</p>
       </div>
       <div class="dl-list">
-        <a class="dl-card" href="pdf/animals.pdf" download="낱말탐정_동물_30장.pdf">
-          <span class="dl-thumb"><img src="pdf/thumb-animals.png" alt="동물 낱말 탐정 첫 장 미리 보기" /></span>
-          <span class="dl-body"><b>🐯 동물 낱말 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+        <a class="dl-card" href="pdf/animals.pdf" download="한글탐정_동물_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-animals.png" alt="동물 한글 탐정 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>🐯 동물 한글 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
           <span class="dl-go">PDF 받기</span>
         </a>
-        <a class="dl-card" href="pdf/vehicles.pdf" download="낱말탐정_탈것_30장.pdf">
-          <span class="dl-thumb"><img src="pdf/thumb-vehicles.png" alt="탈것 낱말 탐정 첫 장 미리 보기" /></span>
-          <span class="dl-body"><b>🚗 탈것 낱말 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+        <a class="dl-card" href="pdf/vehicles.pdf" download="한글탐정_탈것_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-vehicles.png" alt="탈것 한글 탐정 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>🚗 탈것 한글 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
           <span class="dl-go">PDF 받기</span>
         </a>
-        <a class="dl-card" href="pdf/foods.pdf" download="낱말탐정_음식_30장.pdf">
-          <span class="dl-thumb"><img src="pdf/thumb-foods.png" alt="음식 낱말 탐정 첫 장 미리 보기" /></span>
-          <span class="dl-body"><b>🍙 음식 낱말 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+        <a class="dl-card" href="pdf/foods.pdf" download="한글탐정_음식_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-foods.png" alt="음식 한글 탐정 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>🍙 음식 한글 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
           <span class="dl-go">PDF 받기</span>
         </a>
-        <a class="dl-card" href="pdf/objects.pdf" download="낱말탐정_사물_30장.pdf">
-          <span class="dl-thumb"><img src="pdf/thumb-objects.png" alt="사물 낱말 탐정 첫 장 미리 보기" /></span>
-          <span class="dl-body"><b>✏️ 사물 낱말 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+        <a class="dl-card" href="pdf/objects.pdf" download="한글탐정_사물_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-objects.png" alt="사물 한글 탐정 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>✏️ 사물 한글 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
           <span class="dl-go">PDF 받기</span>
         </a>
-        <a class="dl-card" href="pdf/countries.pdf" download="낱말탐정_나라_30장.pdf">
-          <span class="dl-thumb"><img src="pdf/thumb-countries.png" alt="나라 낱말 탐정 첫 장 미리 보기" /></span>
-          <span class="dl-body"><b>🌏 나라 낱말 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
+        <a class="dl-card" href="pdf/countries.pdf" download="한글탐정_나라_30장.pdf">
+          <span class="dl-thumb"><img src="pdf/thumb-countries.png" alt="나라 한글 탐정 첫 장 미리 보기" /></span>
+          <span class="dl-body"><b>🌏 나라 한글 탐정</b><small>퍼즐 30장 · 정답지 포함<br />쉬움·보통·어려움 10장씩</small></span>
           <span class="dl-go">PDF 받기</span>
         </a>
       </div>
-      <a class="dl-all" href="pdf/all.pdf" download="낱말탐정_5개주제_150장.pdf">다섯 주제 한 번에 받기 <small>(퍼즐 150장)</small></a>
+      <a class="dl-all" href="pdf/all.pdf" download="한글탐정_5개주제_150장.pdf">다섯 주제 한 번에 받기 <small>(퍼즐 150장)</small></a>
     </section>
 
 
     <footer class="bottom">
       <p>프린터에서 <b>용지 A4</b>, <b>배율 100%</b>로 인쇄하면 딱 맞아요.</p>
+      <p class="copy">© 2026 한글 탐정 · @moool.229 · 집과 교실에서 자유롭게 인쇄해 쓰세요. 다시 팔거나 다른 곳에 올리는 건 안 돼요.</p>
     </footer>
   </div>
   <button type="button" id="fabNew" class="fab" aria-label="새 퍼즐 만들기"><span class="fab-ic"><svg class="ic-tiles" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="4" fill="#fff"/><rect x="26" y="4" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(12 35 13)"/><rect x="4" y="26" width="18" height="18" rx="4" fill="#ffd86b" transform="rotate(-10 13 35)"/><rect x="26" y="26" width="18" height="18" rx="4" fill="#fff"/><text x="13" y="18.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">가</text><text x="35" y="40.5" font-family="Maplestory" font-size="12" text-anchor="middle" fill="#e4572e">나</text></svg></span>새 퍼즐</button>
   <div id="win" class="win" hidden><span>🎉</span>다 찾았어요!</div>
 
-  <script src="words.js?v=12182004"></script>
-  <script src="extras.js?v=12182004"></script>
-  <script src="app.js?v=12182004"></script>
-  <script src="hero.js?v=12182004"></script>
+  <script src="words.js?v=12182023"></script>
+  <script src="extras.js?v=12182023"></script>
+  <script src="app.js?v=12182023"></script>
+  <script src="hero.js?v=12182023"></script>
+  <script src="shop.js?v=12182023"></script>
 </body>
 </html>
