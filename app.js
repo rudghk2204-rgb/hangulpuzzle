@@ -29,13 +29,15 @@
     return pool;
   }
 
-  function makePuzzle(topicKey, levelKey, seed, count) {
+  function makePuzzle(topicKey, levelKey, seed, count, avoid) {
     const L = LEVELS[levelKey], r = rng(seed), N = L.size;
     const want = count || L.count;
     const pool = wordPool(topicKey, levelKey);
     for (let attempt = 0; attempt < 400; attempt++) {
       let words = shuffle(r, [...pool]);
-      if (levelKey === "hard") words.sort((a, b) => (b.length - a.length) + (r() - 0.5) * 3);
+      if (levelKey === "hard") { const k = new Map(words.map(w => [w, w.length + r() * 4])); words.sort((a, b) => k.get(b) - k.get(a)); }
+      // 최근에 나온 낱말은 뒤로 (안 나온 낱말 먼저)
+      if (avoid && avoid.size) words = [...words.filter(w => !avoid.has(w)), ...words.filter(w => avoid.has(w))];
       // 같은 글자로 시작·포함되는 말이 겹치지 않게 (예: 버스 / 고속버스)
       const chosen = [];
       for (const w of words) {
@@ -339,11 +341,26 @@
   const state = {
     topic: qs.get("topic") || "animals",
     level: qs.get("level") || "easy",
-    seed: +qs.get("seed") || newSeed(),
+    seed: +qs.get("seed") || 0,   // 0 이면 build 에서 새 낱말 위주로 고름
     count: +qs.get("count") || 0,
     withAnswer: false,
   };
   function newSeed() { return 1000 + Math.floor(Math.random() * 899000); }
+
+  /* ---------- 최근에 나온 낱말 피하기 (이 기기에 주제별로 기억) ---------- */
+  const KEY_RECENT = "hp-recent";
+  const loadRecent = () => { try { return JSON.parse(localStorage.getItem(KEY_RECENT)) || {}; } catch (e) { return {}; } };
+  function rememberWords(topic, level, words, want) {
+    const all = loadRecent();
+    let list = (all[topic] || []).filter(w => !words.includes(w));
+    list.push(...words);
+    // 이 단계에서 아직 안 나온 낱말이 한 판 만들 만큼 안 남으면, 방금 판만 남기고 처음부터
+    const pool = wordPool(topic, level);
+    if (pool.filter(w => !list.includes(w)).length < want) list = [...words];
+    all[topic] = list.slice(-200);
+    try { localStorage.setItem(KEY_RECENT, JSON.stringify(all)); } catch (e) {}
+  }
+  const recentSet = (topic) => new Set(loadRecent()[topic] || []);
   window.HangulPuzzle = { makePuzzle, renderSheet, LEVELS };
 
   // 전체 모음 표지
@@ -477,8 +494,12 @@
   function build() {
     const L = LEVELS[state.level];
     if (!state.count || state.count < L.min || state.count > L.max) state.count = L.count;
+    const fresh = !state.seed;
+    if (fresh) state.seed = newSeed();
+    const avoid = fresh ? recentSet(state.topic) : null;
     let p = null;
-    for (let c = state.count; !p && c >= L.min; c--) p = makePuzzle(state.topic, state.level, state.seed, c);
+    for (let c = state.count; !p && c >= L.min; c--) p = makePuzzle(state.topic, state.level, state.seed, c, avoid);
+    rememberWords(state.topic, state.level, p.words.map(w => w.word), p.words.length);
     stage.innerHTML = "";
     const sheet = renderSheet(p);
     stage.append(sheet);
@@ -510,21 +531,21 @@
     document.querySelectorAll("[data-level-btn]").forEach(b => b.setAttribute("aria-pressed", b.dataset.levelBtn === state.level));
     document.body.dataset.topic = state.topic;
     const u = new URL(location.href);
-    u.searchParams.set("topic", state.topic); u.searchParams.set("level", state.level); u.searchParams.set("seed", state.seed); u.searchParams.set("count", state.count);
+    u.searchParams.set("topic", state.topic); u.searchParams.set("level", state.level); u.searchParams.delete("seed"); u.searchParams.set("count", state.count);
     history.replaceState(null, "", u);
   }
 
-  document.querySelectorAll("[data-topic-btn]").forEach(b => b.addEventListener("click", () => { state.topic = b.dataset.topicBtn; state.seed = newSeed(); build(); }));
-  document.querySelectorAll("[data-level-btn]").forEach(b => b.addEventListener("click", () => { state.level = b.dataset.levelBtn; state.count = 0; state.seed = newSeed(); build(); }));
-  document.getElementById("countMinus").addEventListener("click", () => { state.count--; state.seed = newSeed(); build(); });
-  document.getElementById("countPlus").addEventListener("click", () => { state.count++; state.seed = newSeed(); build(); });
+  document.querySelectorAll("[data-topic-btn]").forEach(b => b.addEventListener("click", () => { state.topic = b.dataset.topicBtn; state.seed = 0; build(); }));
+  document.querySelectorAll("[data-level-btn]").forEach(b => b.addEventListener("click", () => { state.level = b.dataset.levelBtn; state.count = 0; state.seed = 0; build(); }));
+  document.getElementById("countMinus").addEventListener("click", () => { state.count--; state.seed = 0; build(); });
+  document.getElementById("countPlus").addEventListener("click", () => { state.count++; state.seed = 0; build(); });
   // 소리 켜기·끄기
   const muteBtn = document.getElementById("mute");
   const paintMute = () => { const m = window.HPSound && window.HPSound.muted;
     muteBtn.setAttribute("aria-pressed", m ? "true" : "false"); muteBtn.textContent = m ? "🔇 소리 꺼짐" : "🔊 소리 켜짐"; };
   muteBtn.addEventListener("click", () => { const S = window.HPSound; S.unlock(); S.setMuted(!S.muted); paintMute(); if (!S.muted) S.ok(); });
   paintMute();
-  document.getElementById("new").addEventListener("click", () => { state.seed = newSeed(); build(); });
+  document.getElementById("new").addEventListener("click", () => { state.seed = 0; build(); });
   document.getElementById("print").addEventListener("click", () => window.print());
   document.getElementById("reveal").addEventListener("click", (e) => {
     const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
