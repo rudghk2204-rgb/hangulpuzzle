@@ -344,6 +344,16 @@ body:not(.book-mode) .sheet-fields{display:none}
   .sheet[data-level="hard"]{--gw:170mm}
   .is-answer{--gw:150mm}
 }
+/* 휴대폰·태블릿에서 인쇄: 종이(A4·레터)와 여백이 무엇이든 한 장에 한 퍼즐이 들어가게 작게 */
+@media print{
+  .touch-print .sheet,.touch-print .print-answer{width:auto;height:auto;min-height:0;padding:2mm 4mm 0;--gw:128mm;gap:4mm;
+    break-inside:avoid;page-break-inside:avoid}
+  .touch-print .sheet[data-level="hard"]{--gw:128mm}
+  .touch-print .is-answer{--gw:120mm}
+  .touch-print .mini{--gw:62mm}
+  .touch-print .answer-grid{gap:5mm 8mm}
+  .touch-print .sheet.cover,.touch-print .sheet.toc{zoom:.8}   /* 표지·목차는 길어서 통째로 줄임 */
+}
 /* 머리 받기 링크 */
 .top-dl{flex:none;height:42px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;background:var(--paper);
   border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}

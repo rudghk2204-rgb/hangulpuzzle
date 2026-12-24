@@ -509,6 +509,9 @@
     });
     // 휴대폰에서 「PDF 받기」를 누르면 이 화면이 열린다 → 위에 인쇄 버튼 (인쇄·PDF 만들 때는 안 보임)
     {
+      // 휴대폰 인쇄는 종이 크기·여백을 휴대폰이 정해서(레터 용지일 때도 있음) A4에 꽉 맞춘 틀이 다음 장으로 밀린다 → 휴대폰에서는 작게 맞추는 인쇄 규칙을 쓴다
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) || qs.get("phone"))
+        document.documentElement.classList.add("touch-print");
       const name = all ? "다섯 주제 모음" : `${window.TOPICS[state.topic].label} 한글 탐정`;
       const bar = el("div", "book-bar no-print");
       bar.innerHTML = `<a class="bb-back" href="./#downloads" aria-label="돌아가기">‹</a><b>${name} <small>${root.children.length}쪽</small></b><button type="button" class="btn btn-main" id="bbPrint">인쇄하기</button>`;
