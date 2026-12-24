@@ -415,6 +415,16 @@ body:not(.book-mode) .sheet-fields{display:none}
 /* 묶음 인쇄 화면 (PDF 만들기용) */
 .book-mode .top,.book-mode .panel,.book-mode .tip,.book-mode .bottom,.book-mode .stage,.book-mode .downloads,.book-mode .hero,.book-mode .numbers,.book-mode .steps,.book-mode .make-h,.book-mode .record,.book-mode .fab{display:none}
 .book-mode .book{display:grid;gap:24px;justify-items:center}
+.book-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;margin:0 -4px 12px;padding:10px 12px;border-radius:0 0 16px 16px;
+  background:var(--paper);border:1px solid var(--line);border-top:0;box-shadow:0 10px 24px -16px rgba(43,45,66,.45)}
+.book-bar b{flex:1;min-width:0;font-family:var(--title-font);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-bar b small{font-family:inherit;font-weight:500;font-size:13px;color:var(--muted);margin-left:4px}
+.book-bar .bb-back{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--ink);text-decoration:none;font-size:26px;line-height:1;padding-bottom:3px}
+.book-bar .btn{height:46px;font-size:16.5px;flex:none}
+.book-help{margin:0 0 18px;padding:12px 16px;border-radius:14px;background:var(--soft);font-size:14.5px;line-height:1.6;color:var(--muted)}
+.book-help p{margin:0 0 6px}.book-help p:last-child{margin:0}.book-help b{color:var(--ink)}.book-help a{color:var(--accent);font-weight:700}
+.book-help .bb-warn{padding:10px 12px;border-radius:10px;background:#fff1e6;color:var(--ink)}
+.book-help .btn{height:40px;margin:0 0 8px;background:var(--paper);border:1px solid var(--line);font-size:14.5px}
 
 /* ================= 추천 상품 (쿠팡 파트너스) ================= */
 .shop{margin-top:28px;padding:20px 24px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}

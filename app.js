@@ -507,6 +507,28 @@
       const f = sh.querySelector(".sheet-foot");
       f && f.insertBefore(a, f.lastElementChild);
     });
+    // 휴대폰에서 「PDF 받기」를 누르면 이 화면이 열린다 → 위에 인쇄 버튼 (인쇄·PDF 만들 때는 안 보임)
+    {
+      const name = all ? "다섯 주제 모음" : `${window.TOPICS[state.topic].label} 한글 탐정`;
+      const bar = el("div", "book-bar no-print");
+      bar.innerHTML = `<a class="bb-back" href="./#downloads" aria-label="돌아가기">‹</a><b>${name} <small>${root.children.length}쪽</small></b><button type="button" class="btn btn-main" id="bbPrint">인쇄하기</button>`;
+      const help = el("div", "book-help no-print");
+      const inApp = /Instagram|FBAN|FBAV|FB_IAB|KAKAOTALK|NAVER\(inapp|Line\/|DaumApps/i.test(navigator.userAgent);
+      help.innerHTML = (inApp
+        ? `<p class="bb-warn"><b>여기서는 인쇄가 안 될 수 있어요.</b><br>오른쪽 위 ⋯ 를 눌러 <b>「브라우저에서 열기」</b>로 다시 연 다음 인쇄하기를 눌러 주세요.</p><button type="button" class="btn" id="bbCopy">이 화면 주소 복사</button>`
+        : "")
+        + `<p>프린터에서 <b>용지 A4</b>, <b>배율 100%</b>로 인쇄하면 딱 맞아요. 필요한 쪽만 골라 뽑아도 돼요.</p>`
+        + `<p><a href="pdf/${all ? "all" : state.topic}.pdf">PDF 파일로 열기</a></p>`;
+      root.parentNode.insertBefore(bar, root); root.parentNode.insertBefore(help, root);
+      bar.querySelector("#bbPrint").addEventListener("click", () => {
+        try { window.print(); } catch (e) { alert("이 화면에서는 인쇄를 열 수 없어요. 사파리나 크롬에서 다시 열어 주세요."); }
+      });
+      const cp = help.querySelector("#bbCopy");
+      cp && cp.addEventListener("click", () => {
+        const done = () => { cp.textContent = "주소를 복사했어요"; };
+        navigator.clipboard ? navigator.clipboard.writeText(location.href).then(done, () => prompt("주소를 길게 눌러 복사하세요", location.href)) : prompt("주소를 길게 눌러 복사하세요", location.href);
+      });
+    }
     document.body.dataset.ready = "1";
     return;
   }
@@ -638,6 +660,19 @@
   paintMute();
   document.getElementById("new").addEventListener("click", () => { state.seed = 0; state.deal = true; build(); });
   document.getElementById("print").addEventListener("click", () => window.print());
+  // 휴대폰·태블릿은 PDF 파일이 그냥 열려 버리고 인쇄 버튼이 없어서, 인쇄 버튼이 있는 인쇄용 화면으로 보낸다
+  const touchDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (touchDevice) {
+    document.querySelectorAll(".dl-card, .dl-all").forEach(a => {
+      const m = (a.getAttribute("href") || "").match(/pdf\/(\w+)\.pdf/); if (!m) return;
+      a.href = `?book=1&topic=${m[1]}&n=10`; a.removeAttribute("download");
+      const go = a.querySelector(".dl-go"); if (go) go.textContent = "열어서 인쇄하기";
+    });
+    const all = document.querySelector(".dl-all");
+    if (all) all.innerHTML = '다섯 주제 한 번에 열어서 인쇄하기 <small>(퍼즐 150장)</small>';
+    const dp = document.querySelector(".dl-head p");
+    if (dp) dp.textContent = "주제마다 퍼즐 30장이 쉬운 것부터 차례로 들어 있어요. 열린 화면 위의 「인쇄하기」를 누르면 돼요.";
+  }
   document.getElementById("hint").addEventListener("click", () => game.hint());
   // 따라다니는 「새 퍼즐」 버튼: 퍼즐이 화면에 보일 때만 나타남
   const fab = document.getElementById("fabNew");
